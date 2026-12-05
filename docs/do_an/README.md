@@ -48,6 +48,8 @@ Không đặt điều kiện E-GraphSAGE phải thắng baseline. Một so sánh
 | 05 | Tuần 7 | [Bốn kịch bản kiểm thử](phase_05_kiem_thu_4_kich_ban.md) | Có PCAP/log, nhãn đối chứng và bảng kết quả từng kịch bản |
 | 06 | Tuần 8 | [Đánh giá và báo cáo](phase_06_danh_gia_va_bao_cao.md) | Số liệu đóng băng, báo cáo, hướng dẫn chạy và demo dự phòng |
 
+**Ngày bảo vệ:** [Hướng dẫn demo hội đồng — từng bước, lệnh và ý nghĩa](HUONG_DAN_DEMO_HOI_DONG.md) (setup sẵn từ hôm trước; có plan B replay).
+
 Phải giữ những ngày cuối tuần 8 cho sửa lỗi và diễn tập; không dành toàn bộ hai tháng cho tinh chỉnh mô hình. Bắt đầu thu traffic lab nhỏ từ tuần 1, không chờ đến tuần 7 mới kiểm tra khả năng thu dữ liệu.
 
 Nếu làm một mình, thực hiện tuần tự theo bảng. Nếu có thêm người, phần đọc lý thuyết, chuẩn bị dịch vụ lab và viết báo cáo có thể làm trong lúc chờ Colab; không thay đổi giao diện dữ liệu đã chốt.

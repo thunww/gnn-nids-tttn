@@ -1,0 +1,21 @@
+{
+  "dataset": "nf-cse-cic-ids2018-v2",
+  "task": "multiclass",
+  "run": "graphsage_cb_seed42",
+  "bundle": "runs\\nf-cse-cic-ids2018-v2\\multiclass\\graphsage_cb_seed42\\best_bundle.pt",
+  "n_cases": 24,
+  "device": "cpu",
+  "gnnexplainer_epochs": 40,
+  "ig_steps": 32,
+  "top_k": 10,
+  "struct_seconds_p50": 1.518352449995291,
+  "ig_seconds_p50": 0.9997808999905828,
+  "necessity_drop_mean": 1.96202336003383,
+  "random_necessity_drop_mean": 0.060702252388000484,
+  "limitations": [
+    "Conditional IG with x frozen",
+    "edge_mask != 39-feature importance",
+    "Direct edge_attr path into classifier may weaken structural mask effect",
+    "Cases limited to local test shards"
+  ]
+}

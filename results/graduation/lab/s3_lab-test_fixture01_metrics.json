@@ -1,0 +1,47 @@
+{
+  "capture_id": "s3_lab-test_fixture01",
+  "scenario_id": "S3",
+  "run_id": "s3_lab-test_fixture01_eval",
+  "split": "lab-test",
+  "mode": "zeek_replay",
+  "coverage": {
+    "n_flows": 160,
+    "n_labeled": 160,
+    "n_unlabeled": 0,
+    "coverage": 1.0,
+    "n_attack_labeled": 80,
+    "n_benign_labeled": 80
+  },
+  "n_pred_unique": 160,
+  "n_merged_labeled": 160,
+  "runtime_sec": 0.11630559999321122,
+  "processing_latency_p50": 0.020008099992992356,
+  "supported_multiclass": false,
+  "notes": "OOD multiclass: checkpoint khong co lop scan/recon. Chi bao cao binary is_attack; khong doi ten lop khac thanh Reconnaissance.",
+  "binary": {
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "confusion_matrix": [
+      [
+        0,
+        80
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "tp": 80,
+    "fp": 80,
+    "fn": 0,
+    "tn": 0
+  },
+  "multiclass": {
+    "skipped": true,
+    "reason": "unsupported or no gt_multiclass (vd S3 OOD)"
+  },
+  "time_to_first_correct_alert_sec": 0.0,
+  "detected_scenario": true
+}

@@ -15,4 +15,9 @@ Mục tiêu, luồng xử lý, kết quả và lệnh chạy được tổng h�
 | `api/zeek_convert.py` | Chuyển Zeek conn.log sang đặc trưng đầu vào |
 | `api/window_buffer.py` | Gom flow thành cửa sổ chồng lấp |
 | `api/infer.py` | Nạp mô hình và dự đoán nhãn/xác suất Attack |
-| `api/realtime_server.py` | Đọc log mới, điều phối suy luận, phục vụ dashboard/WebSocket |
+| `api/realtime_server.py` | Phase 04: pipeline Zeek multiclass, health, dashboard, XAI on-demand |
+| `api/infer.py` | Nạp `best_bundle.pt` + scaler/contract, suy luận cửa sổ |
+| `api/reader.py` / `store.py` | Tail chống rotation; dedup alert + snapshot |
+| `explain/run_explain.py` | Phase 03: GNNExplainer + Integrated Gradients cho edge classifier |
+| `lab/evaluate_run.py` | Phase 05: đánh giá offline conn.log + ground truth |
+| `lab/generate_fixtures.py` | Sinh hồ sơ B0/S1–S4 synthetic cho smoke protocol |

@@ -1,0 +1,210 @@
+{
+  "flow_id": 16823198,
+  "location": {
+    "shard": "test_shard_0002.pt",
+    "graph_idx": 246,
+    "edge_idx": 1575
+  },
+  "y_true": 1,
+  "y_pred_table": 1,
+  "y_pred_window": 1,
+  "true_name": "Bot",
+  "pred_name_table": "Bot",
+  "pred_name_window": "Bot",
+  "case_type": "correct",
+  "explained_class": 1,
+  "explained_class_name": "Bot",
+  "window_logits_top": {
+    "Bot": 9.244539260864258,
+    "Benign": 1.6515178680419922,
+    "SSH-Bruteforce": 1.559102177619934,
+    "DDoS attacks-LOIC-HTTP": 0.9723895788192749,
+    "Infilteration": 0.27778366208076477
+  },
+  "flow_meta": {
+    "flow_id": 16823198,
+    "found": true,
+    "src": "172.31.69.14:57992",
+    "dst": "18.219.211.138:8080",
+    "attack": "Bot",
+    "label": 1,
+    "target_multiclass": 1,
+    "IPV4_SRC_ADDR": "172.31.69.14",
+    "L4_SRC_PORT": 57992,
+    "IPV4_DST_ADDR": "18.219.211.138",
+    "L4_DST_PORT": 8080
+  },
+  "structure": {
+    "method": "GNNExplainer",
+    "epochs": 40,
+    "seconds": 1.5144695999915712,
+    "target_edge_idx": 1575,
+    "target_endpoints": {
+      "src_node": 1569,
+      "dst_node": 2048
+    },
+    "pred_class": 1,
+    "pred_logit": 9.244539260864258,
+    "target_mask_score": 0.5942125916481018,
+    "top_context_edges": [
+      {
+        "edge_idx": 1802,
+        "mask_score": 0.5974927544593811
+      },
+      {
+        "edge_idx": 108,
+        "mask_score": 0.5973691940307617
+      },
+      {
+        "edge_idx": 530,
+        "mask_score": 0.5969067811965942
+      },
+      {
+        "edge_idx": 868,
+        "mask_score": 0.5928681492805481
+      },
+      {
+        "edge_idx": 400,
+        "mask_score": 0.5912951827049255
+      },
+      {
+        "edge_idx": 1326,
+        "mask_score": 0.5889154076576233
+      },
+      {
+        "edge_idx": 170,
+        "mask_score": 0.5888335704803467
+      },
+      {
+        "edge_idx": 528,
+        "mask_score": 0.5875035524368286
+      },
+      {
+        "edge_idx": 356,
+        "mask_score": 0.5873059034347534
+      },
+      {
+        "edge_idx": 1100,
+        "mask_score": 0.5855900049209595
+      }
+    ],
+    "subgraph_node_ids": [
+      108,
+      170,
+      356,
+      400,
+      527,
+      529,
+      744,
+      865,
+      1096,
+      1322,
+      1569,
+      1796,
+      2048
+    ],
+    "n_nodes_subgraph": 13,
+    "limitation": "edge_mask la tam quan trong cau truc message-passing; KHONG phai importance 39 feature NetFlow. Classifier van nhan edge_attr truc tiep nen mask canh co the tac dong yeu."
+  },
+  "features": {
+    "method": "IntegratedGradients",
+    "reference": "zeros_after_standard_scaler_mean",
+    "conditional": true,
+    "x_frozen": true,
+    "n_steps": 32,
+    "seconds": 1.1021171000029426,
+    "target_edge_idx": 1575,
+    "target_class": 1,
+    "base_logit": 9.244539260864258,
+    "convergence_delta": -4.8160552978515625e-05,
+    "attribution_l1": 1.5409789085388184,
+    "top_features": [
+      {
+        "feature": "L7_PROTO",
+        "attribution": 0.7438229322433472,
+        "abs_attribution": 0.7438229322433472,
+        "scaled_value": 4.156187057495117,
+        "raw_value": 131.6999969482422
+      },
+      {
+        "feature": "CLIENT_TCP_FLAGS",
+        "attribution": 0.18821820616722107,
+        "abs_attribution": 0.18821820616722107,
+        "scaled_value": 1.451255202293396,
+        "raw_value": 219.0
+      },
+      {
+        "feature": "TCP_FLAGS",
+        "attribution": 0.17608642578125,
+        "abs_attribution": 0.17608642578125,
+        "scaled_value": 1.4406750202178955,
+        "raw_value": 219.0
+      },
+      {
+        "feature": "MAX_TTL",
+        "attribution": 0.08002424240112305,
+        "abs_attribution": 0.08002424240112305,
+        "scaled_value": 0.9977424740791321,
+        "raw_value": 128.0
+      },
+      {
+        "feature": "MIN_TTL",
+        "attribution": 0.07125479727983475,
+        "abs_attribution": 0.07125479727983475,
+        "scaled_value": 0.9989248514175415,
+        "raw_value": 128.0
+      },
+      {
+        "feature": "SHORTEST_FLOW_PKT",
+        "attribution": 0.05711198225617409,
+        "abs_attribution": 0.05711198225617409,
+        "scaled_value": -0.8173986673355103,
+        "raw_value": 40.0
+      },
+      {
+        "feature": "NUM_PKTS_512_TO_1024_BYTES",
+        "attribution": 0.04367128759622574,
+        "abs_attribution": 0.04367128759622574,
+        "scaled_value": -0.5822937488555908,
+        "raw_value": 0.0
+      },
+      {
+        "feature": "MIN_IP_PKT_LEN",
+        "attribution": 0.029661087319254875,
+        "abs_attribution": 0.029661087319254875,
+        "scaled_value": -0.4837990701198578,
+        "raw_value": 40.0
+      },
+      {
+        "feature": "TCP_WIN_MAX_IN",
+        "attribution": 0.01849326677620411,
+        "abs_attribution": 0.01849326677620411,
+        "scaled_value": -0.17343108355998993,
+        "raw_value": 8192.0
+      },
+      {
+        "feature": "DNS_QUERY_ID",
+        "attribution": 0.014195549301803112,
+        "abs_attribution": 0.014195549301803112,
+        "scaled_value": -0.6645193696022034,
+        "raw_value": 0.0
+      }
+    ],
+    "limitation": "Conditional attribution: x (node features, gom ca trung binh edge_attr) co dinh. IG chi doi vector edge_attr cua canh target; cac canh khac va x giu nguyen. Khong giai thich lai phan node aggregate khi edge_attr target doi."
+  },
+  "fidelity": {
+    "x_frozen": true,
+    "k": 10,
+    "n_edges": 2000,
+    "base_logit": 9.244539260864258,
+    "necessity_score": 0.7086350321769714,
+    "necessity_drop": 8.535904228687286,
+    "sufficiency_score": 8.655421257019043,
+    "sufficiency_gap_vs_base": 0.5891180038452148,
+    "random_necessity_drop_mean": 0.0,
+    "random_necessity_drop_std": 0.0,
+    "random_sufficiency_mean": -0.3910781443119049,
+    "sparsity": 0.0055,
+    "note": "Perturbation = cat tap canh + giu x goc. Khong tuong duong mask message-only hay rebuild node features."
+  }
+}

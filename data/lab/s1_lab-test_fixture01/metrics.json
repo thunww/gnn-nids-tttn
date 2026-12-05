@@ -1,0 +1,52 @@
+{
+  "capture_id": "s1_lab-test_fixture01",
+  "scenario_id": "S1",
+  "run_id": "s1_lab-test_fixture01_eval",
+  "split": "lab-test",
+  "mode": "zeek_replay",
+  "coverage": {
+    "n_flows": 160,
+    "n_labeled": 160,
+    "n_unlabeled": 0,
+    "coverage": 1.0,
+    "n_attack_labeled": 80,
+    "n_benign_labeled": 80
+  },
+  "n_pred_unique": 160,
+  "n_merged_labeled": 160,
+  "runtime_sec": 0.105679100000998,
+  "processing_latency_p50": 0.018471899995347485,
+  "supported_multiclass": true,
+  "notes": "Hydra/medusa FTP toi cong 21.",
+  "binary": {
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "confusion_matrix": [
+      [
+        0,
+        80
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "tp": 80,
+    "fp": 80,
+    "fn": 0,
+    "tn": 0
+  },
+  "multiclass": {
+    "target_class": 11,
+    "target_name": "FTP-BruteForce",
+    "accuracy_exact": 0.5,
+    "accuracy_type_group": 1.0,
+    "pred_class_distribution": {
+      "11": 160
+    }
+  },
+  "time_to_first_correct_alert_sec": 0.0,
+  "detected_scenario": true
+}

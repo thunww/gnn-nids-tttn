@@ -1,0 +1,255 @@
+[
+  {
+    "capture_id": "b0_lab-test_fixture01",
+    "scenario_id": "B0",
+    "run_id": "b0_lab-test_fixture01_eval",
+    "split": "lab-test",
+    "mode": "zeek_replay",
+    "coverage": {
+      "n_flows": 160,
+      "n_labeled": 160,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 0,
+      "n_benign_labeled": 160
+    },
+    "n_pred_unique": 160,
+    "n_merged_labeled": 160,
+    "runtime_sec": 0.15393879999464843,
+    "processing_latency_p50": 0.018501200000173412,
+    "supported_multiclass": true,
+    "notes": "Do false positive tren traffic hop le.",
+    "binary": {
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "tp": 0,
+      "fp": 160,
+      "fn": 0,
+      "tn": 0
+    },
+    "multiclass": {
+      "target_class": 0,
+      "target_name": "Benign",
+      "accuracy_exact": 0.0,
+      "accuracy_type_group": 0.0,
+      "pred_class_distribution": {
+        "11": 160
+      }
+    }
+  },
+  {
+    "capture_id": "s1_lab-test_fixture01",
+    "scenario_id": "S1",
+    "run_id": "s1_lab-test_fixture01_eval",
+    "split": "lab-test",
+    "mode": "zeek_replay",
+    "coverage": {
+      "n_flows": 160,
+      "n_labeled": 160,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 80,
+      "n_benign_labeled": 80
+    },
+    "n_pred_unique": 160,
+    "n_merged_labeled": 160,
+    "runtime_sec": 0.105679100000998,
+    "processing_latency_p50": 0.018471899995347485,
+    "supported_multiclass": true,
+    "notes": "Hydra/medusa FTP toi cong 21.",
+    "binary": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "tp": 80,
+      "fp": 80,
+      "fn": 0,
+      "tn": 0
+    },
+    "multiclass": {
+      "target_class": 11,
+      "target_name": "FTP-BruteForce",
+      "accuracy_exact": 0.5,
+      "accuracy_type_group": 1.0,
+      "pred_class_distribution": {
+        "11": 160
+      }
+    },
+    "time_to_first_correct_alert_sec": 0.0,
+    "detected_scenario": true
+  },
+  {
+    "capture_id": "s2_lab-test_fixture01",
+    "scenario_id": "S2",
+    "run_id": "s2_lab-test_fixture01_eval",
+    "split": "lab-test",
+    "mode": "zeek_replay",
+    "coverage": {
+      "n_flows": 160,
+      "n_labeled": 160,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 80,
+      "n_benign_labeled": 80
+    },
+    "n_pred_unique": 160,
+    "n_merged_labeled": 160,
+    "runtime_sec": 0.1073276000097394,
+    "processing_latency_p50": 0.018303299992112443,
+    "supported_multiclass": true,
+    "notes": "Hydra SSH toi cong 22.",
+    "binary": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "tp": 80,
+      "fp": 80,
+      "fn": 0,
+      "tn": 0
+    },
+    "multiclass": {
+      "target_class": 14,
+      "target_name": "SSH-Bruteforce",
+      "accuracy_exact": 0.0,
+      "accuracy_type_group": 0.0,
+      "pred_class_distribution": {
+        "11": 160
+      }
+    },
+    "time_to_first_correct_alert_sec": 0.0,
+    "detected_scenario": true
+  },
+  {
+    "capture_id": "s3_lab-test_fixture01",
+    "scenario_id": "S3",
+    "run_id": "s3_lab-test_fixture01_eval",
+    "split": "lab-test",
+    "mode": "zeek_replay",
+    "coverage": {
+      "n_flows": 160,
+      "n_labeled": 160,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 80,
+      "n_benign_labeled": 80
+    },
+    "n_pred_unique": 160,
+    "n_merged_labeled": 160,
+    "runtime_sec": 0.11630559999321122,
+    "processing_latency_p50": 0.020008099992992356,
+    "supported_multiclass": false,
+    "notes": "OOD multiclass: checkpoint khong co lop scan/recon. Chi bao cao binary is_attack; khong doi ten lop khac thanh Reconnaissance.",
+    "binary": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "tp": 80,
+      "fp": 80,
+      "fn": 0,
+      "tn": 0
+    },
+    "multiclass": {
+      "skipped": true,
+      "reason": "unsupported or no gt_multiclass (vd S3 OOD)"
+    },
+    "time_to_first_correct_alert_sec": 0.0,
+    "detected_scenario": true
+  },
+  {
+    "capture_id": "s4_lab-test_fixture01",
+    "scenario_id": "S4",
+    "run_id": "s4_lab-test_fixture01_eval",
+    "split": "lab-test",
+    "mode": "zeek_replay",
+    "coverage": {
+      "n_flows": 160,
+      "n_labeled": 160,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 80,
+      "n_benign_labeled": 80
+    },
+    "n_pred_unique": 160,
+    "n_merged_labeled": 160,
+    "runtime_sec": 0.11280580000311602,
+    "processing_latency_p50": 0.019052400006330572,
+    "supported_multiclass": true,
+    "notes": "Lab DoS 1 nguon, gioi han toc do. Multiclass doi chieu Hulk nhu proxy DoS HTTP; khong goi la DDoS.",
+    "binary": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          80
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "tp": 80,
+      "fp": 80,
+      "fn": 0,
+      "tn": 0
+    },
+    "multiclass": {
+      "target_class": 8,
+      "target_name": "DoS attacks-Hulk",
+      "accuracy_exact": 0.0,
+      "accuracy_type_group": 0.0,
+      "pred_class_distribution": {
+        "11": 160
+      }
+    },
+    "time_to_first_correct_alert_sec": 0.0,
+    "detected_scenario": true
+  }
+]

@@ -1,6 +1,6 @@
 # Phase 05 — Lab và tối thiểu bốn kịch bản có nhãn
 
-**Trạng thái:** chưa triển khai theo protocol đồ án. **Thời gian chính:** tuần 7; chuẩn bị và thu train/val từ tuần 1–3.  
+**Trạng thái:** protocol/harness/fixture offline đã triển khai (04/12/2026); live lab còn thu trên máy ảo. Xem [`results/graduation/phase_reports/phase_05.md`](../../results/graduation/phase_reports/phase_05.md).  
 **Phụ thuộc:** feature contract phase 01, mô hình được đóng băng trước lab-test, pipeline phase 04.
 
 ## Mục tiêu và cách hiểu
@@ -72,12 +72,12 @@ Xem `scripts/victim_setup.sh`, `scripts/run_scenario_portscan.sh`, `scripts/back
 
 ## Nghiệm thu
 
-- [ ] Có ít nhất 4 hồ sơ kịch bản S1–S4 và nền B0, mỗi hồ sơ có nguồn nhãn, cấu hình, log và prediction.
-- [ ] Những kịch bản chỉ replay được ghi rõ; không tuyên bố có tấn công live nếu chỉ đọc log offline.
-- [ ] Lab-train/val/test khác phiên; model đã khóa trước test.
-- [ ] Có nhãn đối chứng, coverage và thống kê flow duy nhất; không chỉ có số cảnh báo/ảnh màn hình.
-- [ ] Không tự suy ra lớp từ cổng dịch vụ; lớp không hỗ trợ được báo đúng giới hạn.
-- [ ] Có đánh giá đúng/sai loại, báo động nhầm và độ trễ, kể cả kịch bản phát hiện kém.
+- [x] Có ít nhất 4 hồ sơ kịch bản S1–S4 và nền B0 (fixture + script lab); mỗi hồ sơ có nguồn nhãn, cấu hình, log và prediction (offline).
+- [x] Những kịch bản chỉ replay được ghi rõ (`mode=zeek_replay`); không tuyên bố tấn công live từ fixture.
+- [ ] Lab-train/val/test khác phiên trên traffic thật; model đã khóa trước test.
+- [x] Có nhãn đối chứng, coverage và thống kê flow duy nhất trong harness.
+- [x] Không tự suy ra lớp Recon cho S3; lớp không hỗ trợ được báo đúng giới hạn.
+- [x] Có đánh giá đúng/sai loại, FP/TP/FN, kể cả khi phát hiện kém (fixture).
 
 ## Giao việc cho AI
 

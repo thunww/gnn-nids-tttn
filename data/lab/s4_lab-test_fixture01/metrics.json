@@ -1,0 +1,52 @@
+{
+  "capture_id": "s4_lab-test_fixture01",
+  "scenario_id": "S4",
+  "run_id": "s4_lab-test_fixture01_eval",
+  "split": "lab-test",
+  "mode": "zeek_replay",
+  "coverage": {
+    "n_flows": 160,
+    "n_labeled": 160,
+    "n_unlabeled": 0,
+    "coverage": 1.0,
+    "n_attack_labeled": 80,
+    "n_benign_labeled": 80
+  },
+  "n_pred_unique": 160,
+  "n_merged_labeled": 160,
+  "runtime_sec": 0.11280580000311602,
+  "processing_latency_p50": 0.019052400006330572,
+  "supported_multiclass": true,
+  "notes": "Lab DoS 1 nguon, gioi han toc do. Multiclass doi chieu Hulk nhu proxy DoS HTTP; khong goi la DDoS.",
+  "binary": {
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "confusion_matrix": [
+      [
+        0,
+        80
+      ],
+      [
+        0,
+        80
+      ]
+    ],
+    "tp": 80,
+    "fp": 80,
+    "fn": 0,
+    "tn": 0
+  },
+  "multiclass": {
+    "target_class": 8,
+    "target_name": "DoS attacks-Hulk",
+    "accuracy_exact": 0.0,
+    "accuracy_type_group": 0.0,
+    "pred_class_distribution": {
+      "11": 160
+    }
+  },
+  "time_to_first_correct_alert_sec": 0.0,
+  "detected_scenario": true
+}

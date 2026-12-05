@@ -1,6 +1,6 @@
 # Phase 03 — Giải thích quyết định của GNN
 
-**Trạng thái:** chưa triển khai. **Thời gian:** tuần 4; dùng spike đã thử ở phase 00.  
+**Trạng thái:** đã triển khai (04/12/2026) trên CSE-CIC multiclass local. Xem báo cáo nghiệm thu [`results/graduation/phase_reports/phase_03.md`](../../results/graduation/phase_reports/phase_03.md).  
 **Phụ thuộc:** model bundle từ phase 02, ID và graph contract từ phase 01.
 
 ## Mục tiêu và cách hiểu
@@ -62,12 +62,12 @@ Nếu mask ngữ cảnh ít tác động nhưng IG feature lớn, có thể mode
 
 ## Nghiệm thu
 
-- [ ] Giải thích đúng output flow ID trước/sau crop hoặc masking.
-- [ ] Có kiểm tra gradient/mask tác động tới score trên fixture chủ động phụ thuộc feature hoặc ngữ cảnh.
-- [ ] Có giải thích cấu trúc và đặc trưng phù hợp với phương pháp thực tế, không gọi edge_mask là importance 39 feature.
-- [ ] Có đối chứng random và đo sparsity/runtime; ghi rõ feature frozen/recomputed.
-- [ ] Có case dự đoán đúng/sai và Benign; không tuyên bố quan hệ nhân quả từ XAI.
-- [ ] Mô hình giữ output cũ khi không bật giải thích; không retrain mô hình bằng test để làm lời giải thích đẹp hơn.
+- [x] Giải thích đúng output flow ID trước/sau crop hoặc masking.
+- [x] Có kiểm tra gradient/mask tác động tới score trên fixture chủ động phụ thuộc feature hoặc ngữ cảnh.
+- [x] Có giải thích cấu trúc và đặc trưng phù hợp với phương pháp thực tế, không gọi edge_mask là importance 39 feature.
+- [x] Có đối chứng random và đo sparsity/runtime; ghi rõ feature frozen/recomputed.
+- [x] Có case dự đoán đúng/sai và Benign; không tuyên bố quan hệ nhân quả từ XAI.
+- [x] Mô hình giữ output cũ khi không bật giải thích; không retrain mô hình bằng test để làm lời giải thích đẹp hơn.
 
 ## Giao việc cho AI
 

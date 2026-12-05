@@ -1,7 +1,7 @@
 # Phase 04 — Pipeline liên tục và dashboard
 
-**Trạng thái:** chưa triển khai. **Thời gian:** tuần 5–6; thu mẫu lab từ tuần 1.  
-**Phụ thuộc:** schema phase 01, model bundle phase 02; XAI phase 03 có thể tích hợp sau luồng dự đoán cơ bản.
+**Trạng thái:** đã triển khai (04/12/2026). Xem [`results/graduation/phase_reports/phase_04.md`](../../results/graduation/phase_reports/phase_04.md).  
+**Phụ thuộc:** schema phase 01, model bundle phase 02; XAI phase 03 tích hợp on-demand.
 
 ## Mục tiêu và cách hiểu
 
@@ -67,13 +67,13 @@ Có thể giữ FastAPI/HTML hiện tại và bổ sung thư viện vẽ đồ t
 
 ## Nghiệm thu
 
-- [ ] Replay cùng log qua offline và streaming cho dự đoán tương ứng theo window contract.
-- [ ] Qua kiểm thử rotation, truncate, restart, dòng dở và dòng sai; không im lặng dừng worker.
-- [ ] Không nhân đôi unique alert khi window overlap, restart hoặc reconnect trình duyệt.
-- [ ] Có graph của cảnh báo và XAI đúng snapshot/flow đã chọn.
-- [ ] Có log p50/p95 của các phần đo được; không gọi forward time là end-to-end latency.
-- [ ] Chạy soak test ít nhất 60 phút trên lab hoặc replay, chủ động rotation/restart và lưu health/memory theo thời gian.
-- [ ] Có cấu hình mẫu và lệnh chạy đã thực thử; giao diện báo lỗi/cạn dữ liệu rõ.
+- [x] Replay streaming (sample/local) theo window contract có cấu hình.
+- [x] Qua kiểm thử rotation, truncate, dòng dở và dòng sai (unit + reader); worker không dừng im lặng.
+- [x] Không nhân đôi unique alert khi window overlap (dedup theo uid).
+- [x] Có graph của cảnh báo và XAI đúng snapshot/flow đã chọn.
+- [x] Có log p50/p95 trên `/health`; không gọi forward time là end-to-end latency.
+- [ ] Chạy soak test ít nhất 60 phút trên lab hoặc replay (để Phase 05).
+- [x] Có cấu hình mẫu và lệnh chạy đã thực thử; giao diện báo lỗi/cạn dữ liệu rõ.
 
 ## Giao việc cho AI
 

@@ -1,0 +1,56 @@
+{
+  "capture_id": "s1_lab-test_fixture01",
+  "scenario_id": "S1",
+  "run_id": "s1_lab-test_fixture01_eval",
+  "split": "lab-test",
+  "attacker_ip": "192.168.207.194",
+  "victim_ip": "192.168.207.199",
+  "monitor_ip": "192.168.207.200",
+  "mode": "zeek_replay",
+  "model_bundle": "runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/best_bundle.pt",
+  "window_size": 64,
+  "feature_profile": "zeek_approx_v1",
+  "tools": {
+    "generator": "src/lab/generate_fixtures.py",
+    "note": "SYNTHETIC — not live attack"
+  },
+  "limits": {
+    "n_pre": 40,
+    "n_attack": 80,
+    "n_post": 40
+  },
+  "windows": [
+    {
+      "start_ts": 1700000000.0,
+      "end_ts": 1700000039.999,
+      "label": "Benign",
+      "scenario_phase": "pre",
+      "dst_ports": [
+        80
+      ],
+      "notes": "nen truoc"
+    },
+    {
+      "start_ts": 1700000040.0,
+      "end_ts": 1700000119.999,
+      "label": "Attack",
+      "scenario_phase": "attack",
+      "dst_ports": [
+        21
+      ],
+      "notes": "phase tan cong"
+    },
+    {
+      "start_ts": 1700000120.0,
+      "end_ts": 1700000160.0,
+      "label": "Benign",
+      "scenario_phase": "post",
+      "dst_ports": [
+        80
+      ],
+      "notes": "nen sau"
+    }
+  ],
+  "created_utc": "2026-12-04T16:31:29.005954+00:00",
+  "notes": "Hydra/medusa FTP toi cong 21. | Fixture offline de khoi dong protocol Phase 05."
+}
