@@ -21,7 +21,7 @@ Trạng thái: **Protocol + harness + fixture offline HOÀN THÀNH**. Phiên **l
 | B0 | Benign | Benign | Đo FP |
 | S1 | FTP brute-force | FTP-BruteForce (11) | Hydra FTP |
 | S2 | SSH brute-force | SSH-Bruteforce (14) | Hydra SSH |
-| S3 | Port scan | **Không hỗ trợ** | Chỉ binary/OOD |
+| S3 | UDP cổng 80, có giới hạn | DDOS attack-LOIC-UDP (5) | Một nguồn; Zeek ghi flow sau timeout UDP |
 | S4 | HTTP DoS bounded | nhóm DoS* | Không gọi DDoS |
 
 ## 3. Kết quả fixture offline (protocol smoke)

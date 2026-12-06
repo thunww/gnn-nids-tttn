@@ -38,6 +38,39 @@ def test_window_step_and_timeout():
     assert part is not None and part.partial and len(part.rows) == 2
 
 
+def test_keep_lab_alert_drops_dns_and_port_mismatch():
+    from api.realtime_server import keep_lab_alert
+
+    dns = {
+        "IPV4_DST_ADDR": "8.8.8.8",
+        "L4_DST_PORT": 53,
+        "pred_class_name": "FTP-BruteForce",
+        "proto": "6",
+    }
+    assert keep_lab_alert(dns) is False
+    ftp_on_http = {
+        "IPV4_DST_ADDR": "192.168.207.199",
+        "L4_DST_PORT": 80,
+        "pred_class_name": "FTP-BruteForce",
+        "proto": "6",
+    }
+    assert keep_lab_alert(ftp_on_http) is False
+    ftp = {
+        "IPV4_DST_ADDR": "192.168.207.199",
+        "L4_DST_PORT": 21,
+        "pred_class_name": "FTP-BruteForce",
+        "proto": "6",
+    }
+    assert keep_lab_alert(ftp) is True
+    http = {
+        "IPV4_DST_ADDR": "192.168.207.199",
+        "L4_DST_PORT": 80,
+        "pred_class_name": "DoS attacks-SlowHTTPTest",
+        "proto": "6",
+    }
+    assert keep_lab_alert(http) is True
+
+
 def test_alert_dedup(tmp_path):
     store = AlertStore(tmp_path, max_snapshots=5)
     row = {
@@ -57,6 +90,41 @@ def test_alert_dedup(tmp_path):
     a2 = store.add_alert_if_new(window_id="w2", edge_idx=3, row=row)
     assert a1 is not None and a2 is None
     assert store.unique_alerts == 1
+
+
+def test_alert_page_keeps_every_alert(tmp_path):
+    store = AlertStore(tmp_path, max_snapshots=5)
+    for i in range(25):
+        store.add_alert_if_new(
+            window_id="w1",
+            edge_idx=i,
+            row={
+                "uid": f"C{i}",
+                "ts": str(i),
+                "IPV4_SRC_ADDR": "192.168.207.194",
+                "L4_SRC_PORT": 40000 + i,
+                "IPV4_DST_ADDR": "192.168.207.199",
+                "L4_DST_PORT": 22,
+                "proto": "6",
+                "pred_class_id": 14,
+                "pred_class_name": "SSH-Bruteforce",
+                "class_proba": 0.9,
+                "pred_proba": 0.95,
+            },
+        )
+    assert store.unique_alerts == 25
+    reloaded = AlertStore(tmp_path, max_snapshots=5)
+    assert reloaded.unique_alerts == 0
+    page2 = store.page_alerts(2, 10)
+    assert page2["total"] == 25 and page2["pages"] == 3
+    assert [a["alert_id"] for a in page2["alerts"]][0] == "a15"
+    assert store.page_alerts(1, 10, q="ssh")["total"] == 25
+    assert store.page_alerts(1, 10, q="hulk")["total"] == 0
+    by_src = store.page_alerts(1, 5, sort="src", order="asc")
+    assert by_src["alerts"][0]["src"].endswith(":40000")
+    assert by_src["unique"] == 25
+    by_score = store.page_alerts(1, 25, sort="score", order="asc")
+    assert by_score["order"] == "asc" and len(by_score["alerts"]) == 25
 
 
 def test_subgraph_payload():

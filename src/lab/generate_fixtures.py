@@ -16,9 +16,19 @@ from lab.manifest import LabManifest, TimeWindow, default_topology
 from lab.taxonomy import SCENARIO_SPEC
 
 
-def _line(ts: float, uid: str, src: str, sport: int, dst: str, dport: int, history: str = "ShADadf") -> str:
+def _line(
+    ts: float,
+    uid: str,
+    src: str,
+    sport: int,
+    dst: str,
+    dport: int,
+    history: str = "ShADadf",
+    proto: str = "tcp",
+    ip_proto: int = 6,
+) -> str:
     return (
-        f"{ts:.3f}\t{uid}\t{src}\t{sport}\t{dst}\t{dport}\ttcp\t6\t"
+        f"{ts:.3f}\t{uid}\t{src}\t{sport}\t{dst}\t{dport}\t{proto}\t{ip_proto}\t"
         f"0.20\t180\t240\t4\t5\t280\t400\t{history}"
     )
 
@@ -51,8 +61,8 @@ def _write_scenario(
         attack_ports = [22]
         benign_ports = [80]
     elif scenario_id == "S3":
-        attack_ports = list(range(20, 20 + 40))  # fan-out cong
-        benign_ports = [80]
+        attack_ports = [80]  # UDP/80, hinh LOIC-UDP
+        benign_ports = [443]
     elif scenario_id == "S4":
         attack_ports = [80]
         benign_ports = [443]
@@ -95,8 +105,21 @@ def _write_scenario(
         for i in range(n_attack):
             uid += 1
             if scenario_id == "S3":
-                dport = attack_ports[i % len(attack_ports)]
-                hist = "S"  # short SYN-ish
+                dport = attack_ports[0]
+                lines.append(
+                    _line(
+                        pre_end + i * 0.5,
+                        f"Catk{uid}",
+                        attacker,
+                        40000 + i,
+                        victim,
+                        dport,
+                        "D",
+                        proto="udp",
+                        ip_proto=17,
+                    )
+                )
+                continue
             elif scenario_id in ("S1", "S2"):
                 dport = attack_ports[0]
                 hist = "ShR"  # auth fail-ish

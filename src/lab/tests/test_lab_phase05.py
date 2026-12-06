@@ -24,6 +24,6 @@ def test_fixture_and_labels(tmp_path):
     assert cov["n_benign_labeled"] > 0
 
 
-def test_s3_ood_has_no_multiclass_target():
-    assert SCENARIO_SPEC["S3"]["supported_multiclass"] is False
-    assert SCENARIO_SPEC["S3"]["multiclass_target"] is None
+def test_s3_udp_targets_loic_udp():
+    assert SCENARIO_SPEC["S3"]["supported_multiclass"] is True
+    assert SCENARIO_SPEC["S3"]["multiclass_target"] == 5

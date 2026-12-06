@@ -1,5 +1,9 @@
 # Báo cáo Cập nhật Tiến độ Đồ án GNN-NIDS (Ngày 24/11/2026)
 
+Bản mới hơn, tính đến lab và dashboard ngày 05/12/2026: [TIEN_DO_DO_AN_20261205.md](TIEN_DO_DO_AN_20261205.md).
+
+
+
 **Đề tài:** Xây dựng hệ thống phát hiện xâm nhập mạng dựa trên mạng nơ-ron đồ thị (E-GraphSAGE)  
 **Nhóm sinh viên:** D22CQAT01-N — Trần Gia Thân (N22DCAT050), Trần Xuân Đông (N22DCAT018)  
 **Trạng thái tổng thể:** **Đã hoàn thành 100% Phase 00, Phase 01 và Phase 02 trên CẢ 2 BỘ DỮ LIỆU: NF-UNSW-NB15-v2 VÀ NF-CSE-CIC-IDS2018-v2.**

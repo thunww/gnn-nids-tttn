@@ -46,13 +46,13 @@ SCENARIO_SPEC = {
         "notes": "Hydra SSH toi cong 22.",
     },
     "S3": {
-        "title": "Controlled port scan",
-        "multiclass_target": None,  # KHONG co lop Reconnaissance trong CSE-CIC checkpoint
+        "title": "UDP flood (bounded, LOIC-UDP shape)",
+        "multiclass_target": 5,  # DDOS attack-LOIC-UDP
         "binary_target": 1,
-        "supported_multiclass": False,
+        "supported_multiclass": True,
         "notes": (
-            "OOD multiclass: checkpoint khong co lop scan/recon. "
-            "Chi bao cao binary is_attack; khong doi ten lop khac thanh Reconnaissance."
+            "UDP toi cong 80, nhieu goi mot chieu, khong phai HTTP. "
+            "Mot nguon trong lab; ten lop train la DDoS vi LOIC goc do nhieu may."
         ),
     },
     "S4": {

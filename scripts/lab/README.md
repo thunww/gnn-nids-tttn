@@ -20,8 +20,8 @@ Monitor: Zeek + `NIDS_*` realtime (Phase 04).
 ## Mỗi kịch bản
 
 1. Bật capture/Zeek trên monitor; ghi `epoch` START.
-2. Chạy nền ngắn (`background_traffic_generator.py`) nếu cần đầy cửa sổ.
-3. Chạy script `b0_*.sh` / `s1_*.sh` … trên attacker; ghi START/END epoch.
+2. Không chạy `background_traffic_generator.py` trong cùng cửa sổ với S1, S2, S3 hoặc S4. Probe nền làm nút đích của cuộc tấn công bị trung bình với flow rỗng, và mô hình gán Bot hoặc Benign.
+3. Chạy script `b0_*.sh` / `s1_*.sh` … trên attacker; ghi START/END epoch. S4 dùng POST nhiều đoạn tới cổng 80 (không dùng `ab`). S3 dùng UDP tới cổng 80 (`s3_udp_loic.sh`), không dùng nmap.
 4. Copy `conn.log` (+ PCAP nếu có) vào `data/lab/<capture_id>/`.
 5. Điền `manifest.json` (windows theo epoch), rồi:
 
@@ -31,8 +31,7 @@ python src/lab/evaluate_run.py --capture-dir data/lab/<capture_id>
 
 ## Taxonomy
 
-- S1 → FTP-BruteForce, S2 → SSH-Bruteforce, S4 → nhóm DoS*  
-- **S3 port scan**: không có lớp Recon trong CSE-CIC → chỉ đánh giá **binary/OOD**
+- S1 → FTP-BruteForce, S2 → SSH-Bruteforce, S3 → DDOS attack-LOIC-UDP, S4 → nhóm DoS*
 
 ## Offline smoke (không cần lab)
 

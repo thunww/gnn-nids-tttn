@@ -28,8 +28,9 @@ class RealtimeConfig:
     run_name: str = "graphsage_cb_seed42"
     conn_log: Path = Path("/opt/zeek/logs/current/conn.log")
     replay_from_start: bool = False
-    window_size: int | None = None  # None = lay tu contract
+    window_size: int | None = None  # None = lay tu contract (CSE-CIC = 2000)
     window_overlap: float = 0.5
+    allow_partial: bool = False  # True = suy luan ca cua so chua du 2000 flow
     window_timeout_sec: float = 30.0
     min_partial_window: int = 64
     queue_maxsize: int = 5000
@@ -64,6 +65,7 @@ class RealtimeConfig:
             replay_from_start=_env("NIDS_REPLAY", "0") in ("1", "true", "True"),
             window_size=(_env_int("NIDS_WINDOW_SIZE", 0) or None),
             window_overlap=_env_float("NIDS_WINDOW_OVERLAP", 0.5),
+            allow_partial=_env("NIDS_ALLOW_PARTIAL", "0") in ("1", "true", "True"),
             window_timeout_sec=_env_float("NIDS_WINDOW_TIMEOUT", 30.0),
             min_partial_window=_env_int("NIDS_MIN_PARTIAL", 64),
             queue_maxsize=_env_int("NIDS_QUEUE_MAX", 5000),

@@ -142,16 +142,17 @@ bash scripts/lab/s2_ssh_bruteforce.sh 192.168.207.199 demo_target /tmp/wl.txt
 | Nhiều kết nối tới `:22` | Brute-force SSH |
 | Kỳ vọng lớp `SSH-Bruteforce` | Khớp lớp 14 trong model multiclass |
 
-#### S3 — Quét cổng (nói rõ giới hạn)
+#### S3 — UDP có giới hạn (hình LOIC-UDP)
 
 ```bash
-bash scripts/lab/s3_portscan.sh 192.168.207.199
+bash scripts/lab/s3_udp_loic.sh 192.168.207.199 45 20
 ```
 
 | Việc xảy ra | Ý nghĩa |
 |---|---|
-| Nmap nhiều cổng, tốc độ thấp | Tạo fan-out đồ thị; tốc độ thấp để Zeek không mất gói |
-| **Multiclass không có lớp Recon** | Chỉ demo binary/`is_attack` hoặc hành vi bất thường — **không** tuyên bố “nhận đúng PortScan” |
+| Nhiều gói UDP tới `:80`, không phải HTTP | Quá tải bước nhận gói, không mở phiên web |
+| Kỳ vọng lớp `DDOS attack-LOIC-UDP` | Một nguồn trong lab. Tên lớp mang chữ DDoS vì công cụ gốc do nhiều máy cùng bắn |
+| Zeek ghi flow sau khoảng im lặng | UDP không đóng phiên; `conn.log` thường xuất hiện khoảng một phút sau gói cuối |
 
 #### S4 — HTTP DoS có giới hạn
 
@@ -304,7 +305,7 @@ Mẫu `manifest.json` (rút gọn):
 | Realtime thật sự? | Near-realtime theo **cửa sổ flow** (Zeek ghi sau khi kết nối kết thúc/timeout), không phải từng packet. |
 | Vì sao cần 2000 flow? | Trùng cấu hình lúc train; cửa sổ quá nhỏ đổi phân bố đồ thị. |
 | XAI chứng minh tấn công? | Không — giải thích **quyết định mô hình** trên snapshot. |
-| S3 nhận đúng PortScan? | Không tuyên bố multiclass; checkpoint không có lớp Recon. |
+| S3 nhận đúng PortScan? | S3 không còn là port scan. Kịch bản hiện tại là UDP, lớp kỳ vọng `DDOS attack-LOIC-UDP`. |
 | Zeek thiếu feature NetFlow? | Một phần feature xấp xỉ/điền mean train — giới hạn đã nêu trong docs. |
 
 ---

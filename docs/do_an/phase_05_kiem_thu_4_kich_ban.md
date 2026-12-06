@@ -18,7 +18,7 @@ Giữ mạng ảo gồm máy tạo traffic/tấn công, máy dịch vụ và má
 | B0 | Traffic bình thường | Đo false positive và kiểm tra dịch vụ | Benign: đăng nhập hợp lệ, truyền tệp, truy cập web có ghi nhận |
 | S1 | FTP brute-force | Nhiều lần xác thực không hợp lệ trên FTP | BruteForce hoặc nhãn FTP riêng theo mapping train |
 | S2 | SSH brute-force | Nhiều lần xác thực không hợp lệ trên SSH | BruteForce hoặc nhãn SSH riêng theo mapping train |
-| S3 | Quét cổng có kiểm soát | Đồ thị fan-out và nhiều kết nối ngắn | Reconnaissance/Scanning nếu model thực sự có lớp tương ứng |
+| S3 | UDP có giới hạn tới cổng 80 | Luồng một chiều, không phải HTTP | `DDOS attack-LOIC-UDP`. Một nguồn trong lab |
 | S4 | HTTP DoS hoặc replay DoS có nhãn | Lưu lượng tăng, backlog, mất capture và độ trễ | DoS theo định nghĩa và cấu hình đã ghi; không gọi một nguồn là DDoS |
 
 S4 dùng workload có giới hạn trong máy ảo hoặc PCAP được phép; cần chứng cứ hành vi/kịch bản, không gán mọi HTTP request tải cao là DoS. Ghi giới hạn tốc độ, thời lượng và capture loss để kết quả không chỉ phản ánh máy giám sát quá tải.

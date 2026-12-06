@@ -30,12 +30,14 @@ checkpoints/
 __pycache__/
 *.pyc
 .venv/
+.venv*/
 venv/
 *.egg-info/
 
 # Env / secrets
 .env
 *.token
+
 
 # OS / editor
 .DS_Store

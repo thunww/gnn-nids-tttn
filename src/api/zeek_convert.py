@@ -9,10 +9,23 @@ outlier phi ly, vd MIN_TTL/MAX_TTL/TCP_WIN_MAX_*) -- xem DEFAULT_MEAN_COLS/DEFAU
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from collections.abc import Iterator
 
 import pandas as pd
 from pathlib import Path
+
+# Ma nDPI quan sat trong NF-CSE-CIC-IDS2018-v2 (L7_PROTO truoc khi chuan hoa).
+# Chi gan khi Zeek da nhan dien dich vu. Cong dich mot minh khong du: SYN toi cong 22
+# khong phai SSH.
+L7_BY_SERVICE: dict[str, float] = {
+    "ssh": 92.0,
+    "ftp": 1.0,
+    "ftp-data": 1.0,
+    "http": 7.0,
+    "ssl": 91.0,
+    "dns": 5.0,
+}
 
 # Thu tu 39 cot PHAI khop dung voi scaler.feature_names_in_ (data/processed/<dataset>/scaler.joblib)
 # -- day la thu tu cot da dung de fit StandardScaler luc train, sai thu tu se lam sai het suy luan.
@@ -106,7 +119,122 @@ def _pkt_size_histogram(avg_pkt_len: float, total_pkts: int) -> dict[str, int]:
     return histogram
 
 
-def convert_row(row: dict[str, str], scaler_mean: dict[str, float]) -> dict[str, float | str]:
+def l7_proto(row: dict[str, str], *, ssh_seen: bool = False) -> float:
+    """Ma L7 giong NetFlow: uu tien service cua Zeek, roi uid co trong ssh.log."""
+    service = str(row.get("service") or "-").strip().lower()
+    if service in L7_BY_SERVICE:
+        return L7_BY_SERVICE[service]
+    if ssh_seen:
+        return L7_BY_SERVICE["ssh"]
+    return 0.0
+
+
+def _first_number(value: str) -> float:
+    """Zeek de '-' khi trong, va vector (TTL) ngan cach bang dau phay."""
+    if value in ("-", "", None):
+        return 0.0
+    head = str(value).split(",")[0].strip()
+    if head in ("-", ""):
+        return 0.0
+    try:
+        return float(head)
+    except ValueError:
+        return 0.0
+
+
+class ZeekAux:
+    """Chi muc uid tu dns.log, ftp.log, ssh.log nam cung thu muc voi conn.log.
+
+    Doc tang dan, nho toi da max_uids ban ghi gan nhat. File chua co hoac vua xoay
+    (inode doi) thi bo qua hoac doc lai tu dau.
+    """
+
+    def __init__(self, log_dir: Path, max_uids: int = 100_000):
+        self.log_dir = Path(log_dir)
+        self.max_uids = max_uids
+        self._dns: OrderedDict[str, tuple[float, float, float]] = OrderedDict()
+        self._ftp: OrderedDict[str, float] = OrderedDict()
+        self._ssh: OrderedDict[str, None] = OrderedDict()
+        # ten file -> (inode, offset, fields)
+        self._state: dict[str, tuple[int | None, int, list[str] | None]] = {}
+
+    def refresh(self) -> None:
+        self._consume("dns.log", self._on_dns)
+        self._consume("ftp.log", self._on_ftp)
+        self._consume("ssh.log", self._on_ssh)
+
+    def for_uid(self, uid: str) -> tuple[tuple[float, float, float] | None, float | None, bool]:
+        """Tra (dns id/qtype/ttl hoac None, ma FTP hoac None, co trong ssh.log)."""
+        return self._dns.get(uid), self._ftp.get(uid), uid in self._ssh
+
+    def _remember(self, store: OrderedDict, uid: str, value) -> None:
+        store[uid] = value
+        store.move_to_end(uid)
+        while len(store) > self.max_uids:
+            store.popitem(last=False)
+
+    def _on_dns(self, row: dict[str, str]) -> None:
+        uid = row.get("uid") or ""
+        if not uid:
+            return
+        self._remember(
+            self._dns,
+            uid,
+            (_first_number(row.get("trans_id", "-")), _first_number(row.get("qtype", "-")), _first_number(row.get("TTLs", "-"))),
+        )
+
+    def _on_ftp(self, row: dict[str, str]) -> None:
+        uid = row.get("uid") or ""
+        code = row.get("reply_code", "-")
+        if not uid or code in ("-", "", None):
+            return
+        self._remember(self._ftp, uid, _first_number(code))
+
+    def _on_ssh(self, row: dict[str, str]) -> None:
+        uid = row.get("uid") or ""
+        if uid:
+            self._remember(self._ssh, uid, None)
+
+    def _consume(self, name: str, handler) -> None:
+        path = self.log_dir / name
+        try:
+            st = path.stat()
+        except OSError:
+            return
+        ino = getattr(st, "st_ino", None)
+        prev = self._state.get(name)
+        if prev is None or prev[0] != ino or st.st_size < prev[1]:
+            offset, fields = 0, None
+        else:
+            offset, fields = prev[1], prev[2]
+        with path.open(encoding="utf-8", errors="replace") as fh:
+            fh.seek(offset)
+            while True:
+                pos = fh.tell()
+                line = fh.readline()
+                if not line or not line.endswith("\n"):
+                    fh.seek(pos)
+                    break
+                if line.startswith("\ufeff"):
+                    line = line.lstrip("\ufeff")
+                if line.startswith("#"):
+                    if line.startswith("#fields"):
+                        fields = line.rstrip("\n").split("\t")[1:]
+                    continue
+                if not fields:
+                    continue
+                values = line.rstrip("\n").split("\t")
+                if len(values) != len(fields):
+                    continue
+                handler(dict(zip(fields, values)))
+            self._state[name] = (ino, fh.tell(), fields)
+
+
+def convert_row(
+    row: dict[str, str],
+    scaler_mean: dict[str, float],
+    aux: ZeekAux | None = None,
+) -> dict[str, float | str]:
     """Chuyen 1 dong conn.log (dict tu #fields header, xem read_conn_log()) thanh dict day du
     4 cot dinh danh + 39 cot dac trung NetFlow V2 (chua chuan hoa -- ap dung apply_scale() sau).
 
@@ -143,7 +271,7 @@ def convert_row(row: dict[str, str], scaler_mean: dict[str, float]) -> dict[str,
         "IPV4_DST_ADDR": row["id.resp_h"],
         "L4_DST_PORT": int(_num(row["id.resp_p"], int)),
         "PROTOCOL": proto,
-        "L7_PROTO": 0,  # khong co bang tra nDPI protocol ID dang tin cay -- xem docs muc 6.3
+        "L7_PROTO": 0.0,
         "IN_BYTES": orig_bytes,
         "IN_PKTS": orig_pkts,
         "OUT_BYTES": resp_bytes,
@@ -171,15 +299,30 @@ def convert_row(row: dict[str, str], scaler_mean: dict[str, float]) -> dict[str,
     for col in DEFAULT_MEAN_COLS:
         out[col] = scaler_mean[col]
 
+    dns = ftp_code = None
+    ssh_seen = False
+    uid = str(row.get("uid") or "")
+    if aux is not None and uid:
+        dns, ftp_code, ssh_seen = aux.for_uid(uid)
+    out["L7_PROTO"] = l7_proto(row, ssh_seen=ssh_seen)
+    if dns is not None:
+        out["DNS_QUERY_ID"], out["DNS_QUERY_TYPE"], out["DNS_TTL_ANSWER"] = dns
+    if ftp_code is not None:
+        out["FTP_COMMAND_RET_CODE"] = ftp_code
+
     missing = (set(IDENTIFIER_COLS) | set(FEATURE_COLS)) - out.keys()
     assert not missing, f"Thieu cot: {missing}"
     return out
 
 
-def convert_rows_to_dataframe(rows: list[dict[str, str]], scaler_mean: dict[str, float]) -> pd.DataFrame:
+def convert_rows_to_dataframe(
+    rows: list[dict[str, str]],
+    scaler_mean: dict[str, float],
+    aux: ZeekAux | None = None,
+) -> pd.DataFrame:
     """Chuyen 1 danh sach dong conn.log tho thanh DataFrame dung thu tu cot IDENTIFIER_COLS +
     FEATURE_COLS -- dau vao truc tiep cho etl.scale.apply_scale() roi graph.build_graph()."""
-    converted = [convert_row(row, scaler_mean) for row in rows]
+    converted = [convert_row(row, scaler_mean, aux) for row in rows]
     return pd.DataFrame(converted, columns=IDENTIFIER_COLS + FEATURE_COLS)
 
 

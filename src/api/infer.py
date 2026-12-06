@@ -90,9 +90,11 @@ class RealtimeDetector:
         self.loaded = True
         self.window_counter = 0
 
-    def predict_window(self, rows: list[dict]) -> WindowPrediction:
+    def predict_window(self, rows: list[dict], aux=None) -> WindowPrediction:
         t0 = time.perf_counter()
-        raw_df = convert_rows_to_dataframe(rows, self.scaler_mean)
+        if aux is not None:
+            aux.refresh()
+        raw_df = convert_rows_to_dataframe(rows, self.scaler_mean, aux)
         scaled_df = apply_scale(raw_df.copy(), FEATURE_COLS, self.scaler, self.upper_bound)
         scaled_df[LABEL_COL] = 0  # placeholder -- khong dung lam ground truth
         graph = build_graph(scaled_df, FEATURE_COLS).to(self.device)

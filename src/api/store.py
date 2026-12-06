@@ -31,13 +31,50 @@ class AlertRecord:
     created_wall: float
 
 
+def _endpoint_key(value: str) -> tuple[str, int]:
+    host, sep, port = str(value).rpartition(":")
+    if not sep:
+        return (str(value).casefold(), -1)
+    try:
+        return (host.casefold(), int(port))
+    except ValueError:
+        return (str(value).casefold(), -1)
+
+
+def _ts_key(alert: AlertRecord) -> float:
+    try:
+        return float(alert.ts) if alert.ts not in (None, "") else float("-inf")
+    except ValueError:
+        return float("-inf")
+
+
+def _alert_haystack(alert: AlertRecord) -> str:
+    return " ".join(
+        (
+            alert.src,
+            alert.dst,
+            alert.pred_class_name,
+            alert.proto or "",
+            alert.alert_id,
+        )
+    ).casefold()
+
+
+_ALERT_SORTS = {
+    "ts": _ts_key,
+    "src": lambda alert: _endpoint_key(alert.src),
+    "dst": lambda alert: _endpoint_key(alert.dst),
+    "class": lambda alert: alert.pred_class_name.casefold(),
+    "score": lambda alert: alert.class_proba,
+}
+
+
 class AlertStore:
-    def __init__(self, persist_dir: Path, max_snapshots: int = 64, max_alerts: int = 500):
+    def __init__(self, persist_dir: Path, max_snapshots: int = 64):
         self.persist_dir = Path(persist_dir)
         self.persist_dir.mkdir(parents=True, exist_ok=True)
         self.alerts_path = self.persist_dir / "alerts.jsonl"
         self.max_snapshots = max_snapshots
-        self.max_alerts = max_alerts
         self._lock = threading.Lock()
         self._seen_uids: set[str] = set()
         self._alerts: list[AlertRecord] = []
@@ -97,8 +134,6 @@ class AlertStore:
                 created_wall=time.time(),
             )
             self._alerts.append(alert)
-            if len(self._alerts) > self.max_alerts:
-                self._alerts = self._alerts[-self.max_alerts :]
             with open(self.alerts_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(asdict(alert), ensure_ascii=False) + "\n")
             return alert
@@ -106,6 +141,44 @@ class AlertStore:
     def list_alerts(self, limit: int = 100) -> list[dict]:
         with self._lock:
             return [asdict(a) for a in self._alerts[-limit:]]
+
+    def page_alerts(
+        self,
+        page: int = 1,
+        page_size: int = 12,
+        q: str = "",
+        sort: str = "ts",
+        order: str = "desc",
+    ) -> dict:
+        """Loc va sap xep tren toan bo hang doi, roi moi cat trang. page bat dau tu 1."""
+        sort = sort if sort in _ALERT_SORTS else "ts"
+        order = "asc" if order == "asc" else "desc"
+        needle = (q or "").strip().casefold()
+        page_size = min(100, max(1, int(page_size)))
+        page = max(1, int(page))
+        with self._lock:
+            unique = len(self._alerts)
+            rows = list(self._alerts)
+        if needle:
+            rows = [a for a in rows if needle in _alert_haystack(a)]
+        rows.sort(key=_ALERT_SORTS[sort], reverse=(order == "desc"))
+        total = len(rows)
+        pages = max(1, (total + page_size - 1) // page_size) if total else 1
+        if page > pages:
+            page = pages
+        start = (page - 1) * page_size
+        chunk = rows[start : start + page_size]
+        return {
+            "alerts": [asdict(a) for a in chunk],
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "unique": unique,
+            "pages": pages,
+            "q": (q or "").strip(),
+            "sort": sort,
+            "order": order,
+        }
 
     def get_alert(self, alert_id: str) -> AlertRecord | None:
         with self._lock:

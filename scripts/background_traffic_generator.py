@@ -10,6 +10,7 @@ Vi du chay tren may victim (199), nham vao attacker (194):
     python3 background_traffic_generator.py 192.168.207.194 --rate 10
 
 Chay ~200 giay (~3-4 phut) voi --rate 10 la du 2000 flow cho cua so dau tien.
+Khong chay cung luc voi S1/S2/S4: probe nen va tan cong se dung chung mot cua so.
 """
 
 from __future__ import annotations
@@ -20,7 +21,9 @@ import socket
 import subprocess
 import time
 
-COMMON_PORTS = [22, 53, 80, 443, 3306, 8080]
+# Khong dung 21/22/80/443/8080. Cac cong do trung nut dich cua S1/S2/S4,
+# va probe rong lam E-GraphSAGE gan ca cua so thanh Bot hoac Benign.
+COMMON_PORTS = [9, 10009, 10010, 10011]
 
 
 def tcp_probe(host: str, port: int, timeout: float = 0.3) -> None:

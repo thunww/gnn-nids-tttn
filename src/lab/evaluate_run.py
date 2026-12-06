@@ -25,7 +25,7 @@ from sklearn.metrics import (
 
 from api.infer import RealtimeDetector
 from api.window_buffer import SlidingWindowBuffer
-from api.zeek_convert import read_conn_log
+from api.zeek_convert import ZeekAux, read_conn_log
 from lab.ground_truth import coverage_stats, label_conn_log
 from lab.manifest import LabManifest
 from lab.taxonomy import SCENARIO_SPEC, class_name
@@ -50,13 +50,14 @@ def predict_conn_log(
 ) -> pd.DataFrame:
     """Replay log qua sliding window; khử trùng theo uid (giữ dự đoán đầu tiên)."""
     buffer = SlidingWindowBuffer(window_size, overlap, timeout_sec=1e9, min_partial=max(8, window_size // 4))
+    aux = ZeekAux(conn_log.parent)
     rows_iter = list(read_conn_log(conn_log))
     all_pred: list[dict] = []
     seen: set[str] = set()
     latencies: list[float] = []
 
     def consume(emit_rows: list[dict]) -> None:
-        out = detector.predict_window(emit_rows)
+        out = detector.predict_window(emit_rows, aux=aux)
         latencies.append(out.processing_latency)
         for _, r in out.result.iterrows():
             uid = str(r.get("uid") or "")
