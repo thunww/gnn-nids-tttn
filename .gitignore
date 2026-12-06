@@ -6,14 +6,6 @@ data/runs/**
 runs/**
 !data/raw/README.md
 !data/processed/README.md
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.json
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.png
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.csv
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.parquet
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.pkl
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.pth
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.pt
-results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/**/*.ckpt
 results/graduation/nf-cse-cic-ids2018-v2_multiclass_graphsage_cb_seed42/explanations/flow_index_local.json
 
 # File nén (zip nguồn/kết quả dữ liệu để upload Drive — không bao giờ commit)
