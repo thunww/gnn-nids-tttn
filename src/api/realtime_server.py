@@ -185,6 +185,7 @@ def _process_window(detector: RealtimeDetector, emit, buffer: SlidingWindowBuffe
     with _health_lock:
         _health["last_inference_mono"] = time.monotonic()
         _health["total_windows"] += 1
+        total_windows = _health["total_windows"]
         if emit.partial:
             _health["partial_windows"] += 1
         _health["unique_alerts"] = _store.unique_alerts
@@ -203,6 +204,7 @@ def _process_window(detector: RealtimeDetector, emit, buffer: SlidingWindowBuffe
         {
             "type": "window_result",
             "window_id": pred.window_id,
+            "total_windows": total_windows,
             "partial": emit.partial,
             "reason": emit.reason,
             "num_flows": int(len(result)),
@@ -912,7 +914,8 @@ ws.onmessage=(ev)=>{{
     if(msg.last_flow) document.getElementById("last-flow").textContent=`Mới nhất: ${{msg.last_flow.src}} → ${{msg.last_flow.dst}} · proto ${{msg.last_flow.proto}}`;
   }}
   if(msg.type==="window_result"){{
-    totalWin+=1; document.getElementById("n-win").textContent=totalWin;
+    totalWin=(msg.total_windows!=null)?msg.total_windows:(totalWin+1);
+    document.getElementById("n-win").textContent=totalWin;
     setAlertCount(msg.unique_alerts);
     procLat.push(msg.processing_latency*1000); procLat=procLat.slice(-100);
     const s=[...procLat].sort((a,b)=>a-b); document.getElementById("n-lat").textContent=s.length?s[Math.floor(s.length/2)].toFixed(0):"—";
@@ -926,7 +929,22 @@ ws.onmessage=(ev)=>{{
     }});
   }}
 }};
-fetch("/health").then(r=>r.json()).then(h=>{{ if(h.model_loaded) document.getElementById("live-text").textContent="Live · model OK"; }}).catch(()=>{{}});
+fetch("/health").then(r=>r.json()).then(h=>{{
+  if(h.model_loaded) document.getElementById("live-text").textContent="Live · model OK";
+  if(h.total_windows!=null){{
+    totalWin=h.total_windows;
+    document.getElementById("n-win").textContent=totalWin;
+  }}
+  if(h.total_flows!=null) document.getElementById("n-flow").textContent=Number(h.total_flows).toLocaleString("vi-VN");
+  if(h.unique_alerts!=null) setAlertCount(h.unique_alerts);
+  if(h.processing_latency_p50!=null) document.getElementById("n-lat").textContent=(h.processing_latency_p50*1000).toFixed(0);
+  if(h.window_size && h.flows_until_next!=null){{
+    const pct=100*(h.window_size-h.flows_until_next)/h.window_size;
+    document.getElementById("bar").style.width=Math.max(0,Math.min(100,pct))+"%";
+    document.getElementById("prog-text").textContent=`Flow nhận: ${{Number(h.total_flows||0).toLocaleString("vi-VN")}} · queue ${{h.queue_depth||0}}`;
+    document.getElementById("remain").textContent=h.flows_until_next;
+  }}
+}}).catch(()=>{{}});
 </script>
 </body></html>"""
 

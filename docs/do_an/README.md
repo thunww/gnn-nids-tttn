@@ -6,7 +6,7 @@
 
 **Cập nhật 24/10/2026:** [P0 đã khảo sát local và lưu bằng chứng](../../results/graduation/phase_reports/phase_00.md); Colab chưa thực chạy, kiểm tra lab P0 bỏ qua theo yêu cầu người dùng. Có thể bắt đầu phase 01 theo [cấu hình đã chốt](phase_00_quyet_dinh.json).
 
-**Tiến độ mới nhất 05/12/2026:** [lab, dashboard và phần còn thiếu](TIEN_DO_DO_AN_20261205.md). Bản 24/11 giữ số liệu tập test đã chốt.
+**Tiến độ mới nhất 07/12/2026:** [số liệu đầy đủ Zeek parity, live B0/S1–S4, ablation & hiệu năng](TIEN_DO_DO_AN_20261207.md) · [phần còn thiếu cần xử lý tiếp](PHAN_CON_THIEU_20261207.md). Bản trước: [05/12/2026](TIEN_DO_DO_AN_20261205.md), [24/11/2026](TIEN_DO_DO_AN_20261124.md).
 
 ## 1. Có làm được trong hai tháng không?
 

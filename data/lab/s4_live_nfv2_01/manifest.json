@@ -1,0 +1,45 @@
+{
+  "capture_id": "s4_live_nfv2_01",
+  "scenario_id": "S4",
+  "run_id": "live_nfv2_01",
+  "split": "lab-test",
+  "attacker_ip": "192.168.32.134",
+  "victim_ip": "192.168.32.130",
+  "monitor_ip": "192.168.32.135",
+  "mode": "live",
+  "model_bundle": "runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/best_bundle.pt",
+  "window_size": 2000,
+  "feature_profile": "zeek_nf_v2",
+  "tools": {},
+  "limits": {},
+  "windows": [
+    {
+      "start_ts": 1796659450.0,
+      "end_ts": 1796659616.5,
+      "label": "Benign",
+      "scenario_phase": "pre",
+      "dst_ports": [],
+      "notes": "Pre-attack background"
+    },
+    {
+      "start_ts": 1796659617.0,
+      "end_ts": 1796659655.0,
+      "label": "Attack",
+      "scenario_phase": "attack",
+      "dst_ports": [
+        80
+      ],
+      "notes": "S4 HTTP GET keep-alive Hulk mixed with background"
+    },
+    {
+      "start_ts": 1796659656.0,
+      "end_ts": 1796659800.0,
+      "label": "Benign",
+      "scenario_phase": "post",
+      "dst_ports": [],
+      "notes": "Post-attack background"
+    }
+  ],
+  "created_utc": "2026-12-07T16:22:37.396124+00:00",
+  "notes": "Live S4 DoS-Hulk HTTP keep-alive mixed with background traffic"
+}

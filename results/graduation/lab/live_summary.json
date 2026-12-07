@@ -1,0 +1,275 @@
+[
+  {
+    "capture_id": "b0_live_nfv2_01",
+    "scenario_id": "B0",
+    "run_id": "live_nfv2_01",
+    "split": "lab-test",
+    "mode": "live",
+    "coverage": {
+      "n_flows": 5462,
+      "n_labeled": 5462,
+      "n_unlabeled": 0,
+      "coverage": 1.0,
+      "n_attack_labeled": 0,
+      "n_benign_labeled": 5462
+    },
+    "n_pred_unique": 5462,
+    "n_merged_labeled": 5462,
+    "runtime_sec": 1.2992308600005344,
+    "processing_latency_p50": 0.15901477599982172,
+    "supported_multiclass": true,
+    "notes": "Do false positive tren traffic hop le.",
+    "binary": {
+      "accuracy": 0.9813255217868913,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          5360,
+          102
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "tp": 0,
+      "fp": 102,
+      "fn": 0,
+      "tn": 5360
+    },
+    "multiclass": {
+      "target_class": 0,
+      "target_name": "Benign",
+      "accuracy_exact": 0.9813255217868913,
+      "accuracy_type_group": 0.9813255217868913,
+      "pred_class_distribution": {
+        "0": 5360,
+        "14": 96,
+        "11": 5,
+        "12": 1
+      }
+    }
+  },
+  {
+    "capture_id": "s1_live_nfv2_01",
+    "scenario_id": "S1",
+    "run_id": "live_nfv2_01",
+    "split": "lab-test",
+    "mode": "live",
+    "coverage": {
+      "n_flows": 3493,
+      "n_labeled": 659,
+      "n_unlabeled": 2834,
+      "coverage": 0.18866304036644718,
+      "n_attack_labeled": 482,
+      "n_benign_labeled": 177
+    },
+    "n_pred_unique": 3493,
+    "n_merged_labeled": 659,
+    "runtime_sec": 0.8878741299995454,
+    "processing_latency_p50": 0.12628839200624498,
+    "supported_multiclass": true,
+    "notes": "Hydra/medusa FTP toi cong 21.",
+    "binary": {
+      "accuracy": 0.9499241274658573,
+      "precision": 0.9359223300970874,
+      "recall": 1.0,
+      "f1": 0.966900702106319,
+      "confusion_matrix": [
+        [
+          144,
+          33
+        ],
+        [
+          0,
+          482
+        ]
+      ],
+      "tp": 482,
+      "fp": 33,
+      "fn": 0,
+      "tn": 144
+    },
+    "multiclass": {
+      "target_class": 11,
+      "target_name": "FTP-BruteForce",
+      "accuracy_exact": 0.9499241274658573,
+      "accuracy_type_group": 0.7481031866464339,
+      "pred_class_distribution": {
+        "11": 493,
+        "0": 144,
+        "14": 22
+      }
+    },
+    "time_to_first_correct_alert_sec": 3.7277169227600098,
+    "detected_scenario": true
+  },
+  {
+    "capture_id": "s2_live_nfv2_01",
+    "scenario_id": "S2",
+    "run_id": "live_nfv2_01",
+    "split": "lab-test",
+    "mode": "live",
+    "coverage": {
+      "n_flows": 6917,
+      "n_labeled": 3459,
+      "n_unlabeled": 3458,
+      "coverage": 0.5000722856729796,
+      "n_attack_labeled": 70,
+      "n_benign_labeled": 3389
+    },
+    "n_pred_unique": 6917,
+    "n_merged_labeled": 3459,
+    "runtime_sec": 1.266817567004182,
+    "processing_latency_p50": 0.105446124500304,
+    "supported_multiclass": true,
+    "notes": "Hydra SSH toi cong 22.",
+    "binary": {
+      "accuracy": 0.951720150332466,
+      "precision": 0.29535864978902954,
+      "recall": 1.0,
+      "f1": 0.4560260586319218,
+      "confusion_matrix": [
+        [
+          3222,
+          167
+        ],
+        [
+          0,
+          70
+        ]
+      ],
+      "tp": 70,
+      "fp": 167,
+      "fn": 0,
+      "tn": 3222
+    },
+    "multiclass": {
+      "target_class": 14,
+      "target_name": "SSH-Bruteforce",
+      "accuracy_exact": 0.951720150332466,
+      "accuracy_type_group": 0.05897658282740677,
+      "pred_class_distribution": {
+        "0": 3222,
+        "14": 204,
+        "11": 31,
+        "12": 2
+      }
+    },
+    "time_to_first_correct_alert_sec": 12.300797939300537,
+    "detected_scenario": true
+  },
+  {
+    "capture_id": "s3_live_nfv2_01",
+    "scenario_id": "S3",
+    "run_id": "live_nfv2_01",
+    "split": "lab-test",
+    "mode": "live",
+    "coverage": {
+      "n_flows": 8817,
+      "n_labeled": 8485,
+      "n_unlabeled": 332,
+      "coverage": 0.9623454689803788,
+      "n_attack_labeled": 5186,
+      "n_benign_labeled": 3299
+    },
+    "n_pred_unique": 8817,
+    "n_merged_labeled": 8485,
+    "runtime_sec": 1.7033845760015538,
+    "processing_latency_p50": 0.11489271050231764,
+    "supported_multiclass": true,
+    "notes": "UDP toi cong 80, nhieu goi mot chieu, khong phai HTTP. Mot nguon trong lab; ten lop train la DDoS vi LOIC goc do nhieu may.",
+    "binary": {
+      "accuracy": 0.3754861520329994,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          3186,
+          113
+        ],
+        [
+          5186,
+          0
+        ]
+      ],
+      "tp": 0,
+      "fp": 113,
+      "fn": 5186,
+      "tn": 3186
+    },
+    "multiclass": {
+      "target_class": 5,
+      "target_name": "DDOS attack-LOIC-UDP",
+      "accuracy_exact": 0.3754861520329994,
+      "accuracy_type_group": 0.0,
+      "pred_class_distribution": {
+        "0": 8372,
+        "14": 97,
+        "11": 16
+      }
+    },
+    "time_to_first_correct_alert_sec": null,
+    "detected_scenario": false
+  },
+  {
+    "capture_id": "s4_live_nfv2_01",
+    "scenario_id": "S4",
+    "run_id": "live_nfv2_01",
+    "split": "lab-test",
+    "mode": "live",
+    "coverage": {
+      "n_flows": 6658,
+      "n_labeled": 6477,
+      "n_unlabeled": 181,
+      "coverage": 0.9728146590567738,
+      "n_attack_labeled": 2621,
+      "n_benign_labeled": 3856
+    },
+    "n_pred_unique": 6658,
+    "n_merged_labeled": 6477,
+    "runtime_sec": 1.218433191999793,
+    "processing_latency_p50": 0.1116614629936521,
+    "supported_multiclass": true,
+    "notes": "Lab DoS 1 nguon, gioi han toc do. Multiclass doi chieu Hulk nhu proxy DoS HTTP; khong goi la DDoS.",
+    "binary": {
+      "accuracy": 0.8721630384437239,
+      "precision": 0.9299760191846522,
+      "recall": 0.7397939717665013,
+      "f1": 0.824054398640034,
+      "confusion_matrix": [
+        [
+          3710,
+          146
+        ],
+        [
+          682,
+          1939
+        ]
+      ],
+      "tp": 1939,
+      "fp": 146,
+      "fn": 682,
+      "tn": 3710
+    },
+    "multiclass": {
+      "target_class": 8,
+      "target_name": "DoS attacks-Hulk",
+      "accuracy_exact": 0.8721630384437239,
+      "accuracy_type_group": 0.30492511965416086,
+      "pred_class_distribution": {
+        "0": 4392,
+        "8": 1975,
+        "14": 69,
+        "11": 39,
+        "12": 1,
+        "1": 1
+      }
+    },
+    "time_to_first_correct_alert_sec": 7.619920015335083,
+    "detected_scenario": true
+  }
+]

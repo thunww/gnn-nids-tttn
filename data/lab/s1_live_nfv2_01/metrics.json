@@ -1,0 +1,54 @@
+{
+  "capture_id": "s1_live_nfv2_01",
+  "scenario_id": "S1",
+  "run_id": "live_nfv2_01",
+  "split": "lab-test",
+  "mode": "live",
+  "coverage": {
+    "n_flows": 3493,
+    "n_labeled": 659,
+    "n_unlabeled": 2834,
+    "coverage": 0.18866304036644718,
+    "n_attack_labeled": 482,
+    "n_benign_labeled": 177
+  },
+  "n_pred_unique": 3493,
+  "n_merged_labeled": 659,
+  "runtime_sec": 0.8878741299995454,
+  "processing_latency_p50": 0.12628839200624498,
+  "supported_multiclass": true,
+  "notes": "Hydra/medusa FTP toi cong 21.",
+  "binary": {
+    "accuracy": 0.9499241274658573,
+    "precision": 0.9359223300970874,
+    "recall": 1.0,
+    "f1": 0.966900702106319,
+    "confusion_matrix": [
+      [
+        144,
+        33
+      ],
+      [
+        0,
+        482
+      ]
+    ],
+    "tp": 482,
+    "fp": 33,
+    "fn": 0,
+    "tn": 144
+  },
+  "multiclass": {
+    "target_class": 11,
+    "target_name": "FTP-BruteForce",
+    "accuracy_exact": 0.9499241274658573,
+    "accuracy_type_group": 0.7481031866464339,
+    "pred_class_distribution": {
+      "11": 493,
+      "0": 144,
+      "14": 22
+    }
+  },
+  "time_to_first_correct_alert_sec": 3.7277169227600098,
+  "detected_scenario": true
+}

@@ -1,0 +1,53 @@
+{
+  "capture_id": "b0_live_nfv2_01",
+  "scenario_id": "B0",
+  "run_id": "live_nfv2_01",
+  "split": "lab-test",
+  "mode": "live",
+  "coverage": {
+    "n_flows": 5462,
+    "n_labeled": 5462,
+    "n_unlabeled": 0,
+    "coverage": 1.0,
+    "n_attack_labeled": 0,
+    "n_benign_labeled": 5462
+  },
+  "n_pred_unique": 5462,
+  "n_merged_labeled": 5462,
+  "runtime_sec": 1.2992308600005344,
+  "processing_latency_p50": 0.15901477599982172,
+  "supported_multiclass": true,
+  "notes": "Do false positive tren traffic hop le.",
+  "binary": {
+    "accuracy": 0.9813255217868913,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "confusion_matrix": [
+      [
+        5360,
+        102
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "tp": 0,
+    "fp": 102,
+    "fn": 0,
+    "tn": 5360
+  },
+  "multiclass": {
+    "target_class": 0,
+    "target_name": "Benign",
+    "accuracy_exact": 0.9813255217868913,
+    "accuracy_type_group": 0.9813255217868913,
+    "pred_class_distribution": {
+      "0": 5360,
+      "14": 96,
+      "11": 5,
+      "12": 1
+    }
+  }
+}

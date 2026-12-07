@@ -80,12 +80,24 @@ _HISTOGRAM_COLS = [
     "NUM_PKTS_UP_TO_128_BYTES", "NUM_PKTS_128_TO_256_BYTES", "NUM_PKTS_256_TO_512_BYTES",
     "NUM_PKTS_512_TO_1024_BYTES", "NUM_PKTS_1024_TO_1514_BYTES",
 ]
+_NF_HIST_COLS = [
+    "nf_hist_0_128", "nf_hist_128_256", "nf_hist_256_512",
+    "nf_hist_512_1024", "nf_hist_1024_1514",
+]
 
 
 def _num(value: str, cast=float) -> float:
     """Zeek dung '-' cho truong khong co gia tri; parse an toan, mac dinh 0."""
     if value in ("-", "", None):
         return 0
+    return cast(value)
+
+
+def _opt_num(row: dict[str, str], key: str, cast=float):
+    """Doc gia tri so tu row neu truong ton tai va khac '-', '', None; nguoc lai tra None."""
+    value = row.get(key)
+    if value in ("-", "", None):
+        return None
     return cast(value)
 
 
@@ -246,8 +258,22 @@ def convert_row(
     resp_bytes = _num(row.get("resp_bytes", "-"))
     orig_pkts = int(_num(row.get("orig_pkts", "-"), int))
     resp_pkts = int(_num(row.get("resp_pkts", "-"), int))
-    orig_ip_bytes = _num(row.get("orig_ip_bytes", "-"))
-    resp_ip_bytes = _num(row.get("resp_ip_bytes", "-"))
+    orig_ip_bytes_opt = _opt_num(row, "orig_ip_bytes", float)
+    resp_ip_bytes_opt = _opt_num(row, "resp_ip_bytes", float)
+    orig_ip_bytes = orig_ip_bytes_opt if orig_ip_bytes_opt is not None else 0.0
+    resp_ip_bytes = resp_ip_bytes_opt if resp_ip_bytes_opt is not None else 0.0
+    # NetFlow V2 (nProbe) dem IN_BYTES/OUT_BYTES o tang IP; uu tien orig_ip_bytes/resp_ip_bytes
+    # khi co gia tri that, fallback ve orig_bytes/resp_bytes neu log toi gian thieu truong IP bytes.
+    in_bytes = (
+        orig_ip_bytes_opt
+        if (orig_ip_bytes_opt is not None and (orig_ip_bytes_opt > 0 or orig_bytes == 0))
+        else orig_bytes
+    )
+    out_bytes = (
+        resp_ip_bytes_opt
+        if (resp_ip_bytes_opt is not None and (resp_ip_bytes_opt > 0 or resp_bytes == 0))
+        else resp_bytes
+    )
     duration_sec = _num(row.get("duration", "-"))
     duration_ms = duration_sec * 1000
     history = row.get("history", "-")
@@ -257,7 +283,46 @@ def convert_row(
     total_ip_bytes = orig_ip_bytes + resp_ip_bytes
     avg_pkt_len = total_ip_bytes / total_pkts if total_pkts > 0 else 0.0
 
-    tcp_flags, client_flags, server_flags = _parse_tcp_flags(history) if proto == 6 else (0, 0, 0)
+    # Uu tien cac truong nf_* do truc tiep o muc goi tu scripts/zeek/netflow_v2_fields.zeek;
+    # fallback ve xap xi cu khi doc conn.log khong co nf_* (tuong thich nguoc 100%).
+    nf_min_ttl = _opt_num(row, "nf_min_ttl", float)
+    nf_max_ttl = _opt_num(row, "nf_max_ttl", float)
+    nf_win_max_in = _opt_num(row, "nf_win_max_in", float)
+    nf_win_max_out = _opt_num(row, "nf_win_max_out", float)
+    nf_min_pkt_len = _opt_num(row, "nf_min_pkt_len", float)
+    nf_max_pkt_len = _opt_num(row, "nf_max_pkt_len", float)
+    nf_dur_in_ms = _opt_num(row, "nf_dur_in_ms", float)
+    nf_dur_out_ms = _opt_num(row, "nf_dur_out_ms", float)
+
+    if proto == 6:
+        nf_flags = _opt_num(row, "nf_tcp_flags", int)
+        nf_client_flags = _opt_num(row, "nf_client_tcp_flags", int)
+        nf_server_flags = _opt_num(row, "nf_server_tcp_flags", int)
+        has_real_tcp_flags = (
+            nf_flags is not None
+            and nf_client_flags is not None
+            and nf_server_flags is not None
+            and (nf_flags > 0 or nf_min_ttl is not None or not history)
+        )
+        if has_real_tcp_flags:
+            tcp_flags, client_flags, server_flags = nf_flags, nf_client_flags, nf_server_flags
+        else:
+            tcp_flags, client_flags, server_flags = _parse_tcp_flags(history)
+    else:
+        tcp_flags = client_flags = server_flags = 0
+
+    nf_hist_vals = [_opt_num(row, k, int) for k in _NF_HIST_COLS]
+    if all(v is not None for v in nf_hist_vals) and (sum(nf_hist_vals) > 0 or total_pkts == 0):
+        histogram = dict(zip(_HISTOGRAM_COLS, nf_hist_vals))
+    else:
+        histogram = _pkt_size_histogram(avg_pkt_len, total_pkts)
+
+    min_pkt_len = nf_min_pkt_len if nf_min_pkt_len is not None else avg_pkt_len
+    max_pkt_len = nf_max_pkt_len if nf_max_pkt_len is not None else avg_pkt_len
+    # Trong NF-CSE-CIC-IDS2018-v2 (raw_test.parquet), DURATION_IN / DURATION_OUT
+    # dung don vi MILI-GIAY (vd DoS-Hulk=250ms, FTP-BruteForce=219ms, ub99=296ms).
+    dur_in_ms = nf_dur_in_ms if nf_dur_in_ms is not None else duration_ms
+    dur_out_ms = nf_dur_out_ms if nf_dur_out_ms is not None else duration_ms
 
     if proto == 1:  # icmp: Zeek dung lai id.orig_p/id.resp_p de chua type/code (xac nhan tren du lieu that)
         icmp_type = int(_num(row["id.orig_p"], int))
@@ -272,32 +337,54 @@ def convert_row(
         "L4_DST_PORT": int(_num(row["id.resp_p"], int)),
         "PROTOCOL": proto,
         "L7_PROTO": 0.0,
-        "IN_BYTES": orig_bytes,
+        "IN_BYTES": in_bytes,
         "IN_PKTS": orig_pkts,
-        "OUT_BYTES": resp_bytes,
+        "OUT_BYTES": out_bytes,
         "OUT_PKTS": resp_pkts,
         "TCP_FLAGS": tcp_flags,
         "CLIENT_TCP_FLAGS": client_flags,
         "SERVER_TCP_FLAGS": server_flags,
         "FLOW_DURATION_MILLISECONDS": duration_ms,
-        "DURATION_IN": duration_ms,  # Zeek khong tach duration rieng tung chieu -- xap xi bang ca flow
-        "DURATION_OUT": duration_ms,
-        "LONGEST_FLOW_PKT": avg_pkt_len,  # khong co do dai tung goi -- xap xi bang trung binh flow
-        "SHORTEST_FLOW_PKT": avg_pkt_len,
-        "MIN_IP_PKT_LEN": avg_pkt_len,
-        "MAX_IP_PKT_LEN": avg_pkt_len,
-        "SRC_TO_DST_SECOND_BYTES": orig_bytes / duration_sec if duration_sec > 0 else orig_bytes,
-        "DST_TO_SRC_SECOND_BYTES": resp_bytes / duration_sec if duration_sec > 0 else resp_bytes,
-        "SRC_TO_DST_AVG_THROUGHPUT": (orig_bytes * 8) / duration_sec if duration_sec > 0 else 0,
-        "DST_TO_SRC_AVG_THROUGHPUT": (resp_bytes * 8) / duration_sec if duration_sec > 0 else 0,
+        "DURATION_IN": dur_in_ms,
+        "DURATION_OUT": dur_out_ms,
+        "LONGEST_FLOW_PKT": max_pkt_len,
+        "SHORTEST_FLOW_PKT": min_pkt_len,
+        "MIN_IP_PKT_LEN": min_pkt_len,
+        "MAX_IP_PKT_LEN": max_pkt_len,
+        "SRC_TO_DST_SECOND_BYTES": in_bytes / duration_sec if duration_sec > 0 else in_bytes,
+        "DST_TO_SRC_SECOND_BYTES": out_bytes / duration_sec if duration_sec > 0 else out_bytes,
+        "SRC_TO_DST_AVG_THROUGHPUT": (in_bytes * 8) / duration_sec if duration_sec > 0 else 0,
+        "DST_TO_SRC_AVG_THROUGHPUT": (out_bytes * 8) / duration_sec if duration_sec > 0 else 0,
         "ICMP_TYPE": icmp_type * 256 + icmp_code,
         "ICMP_IPV4_TYPE": icmp_type,
     }
-    out.update(_pkt_size_histogram(avg_pkt_len, total_pkts))
+    out.update(histogram)
     for col in DEFAULT_ZERO_COLS:
         out[col] = 0
     for col in DEFAULT_MEAN_COLS:
         out[col] = scaler_mean[col]
+
+    if nf_min_ttl is not None:
+        out["MIN_TTL"] = nf_min_ttl
+    if nf_max_ttl is not None:
+        out["MAX_TTL"] = nf_max_ttl
+    if nf_win_max_in is not None:
+        out["TCP_WIN_MAX_IN"] = nf_win_max_in
+    if nf_win_max_out is not None:
+        out["TCP_WIN_MAX_OUT"] = nf_win_max_out
+
+    nf_rexmit_in_bytes = _opt_num(row, "nf_rexmit_in_bytes", float)
+    nf_rexmit_in_pkts = _opt_num(row, "nf_rexmit_in_pkts", int)
+    nf_rexmit_out_bytes = _opt_num(row, "nf_rexmit_out_bytes", float)
+    nf_rexmit_out_pkts = _opt_num(row, "nf_rexmit_out_pkts", int)
+    if nf_rexmit_in_bytes is not None:
+        out["RETRANSMITTED_IN_BYTES"] = nf_rexmit_in_bytes
+    if nf_rexmit_in_pkts is not None:
+        out["RETRANSMITTED_IN_PKTS"] = nf_rexmit_in_pkts
+    if nf_rexmit_out_bytes is not None:
+        out["RETRANSMITTED_OUT_BYTES"] = nf_rexmit_out_bytes
+    if nf_rexmit_out_pkts is not None:
+        out["RETRANSMITTED_OUT_PKTS"] = nf_rexmit_out_pkts
 
     dns = ftp_code = None
     ssh_seen = False

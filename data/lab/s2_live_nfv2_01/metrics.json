@@ -1,0 +1,55 @@
+{
+  "capture_id": "s2_live_nfv2_01",
+  "scenario_id": "S2",
+  "run_id": "live_nfv2_01",
+  "split": "lab-test",
+  "mode": "live",
+  "coverage": {
+    "n_flows": 6917,
+    "n_labeled": 3459,
+    "n_unlabeled": 3458,
+    "coverage": 0.5000722856729796,
+    "n_attack_labeled": 70,
+    "n_benign_labeled": 3389
+  },
+  "n_pred_unique": 6917,
+  "n_merged_labeled": 3459,
+  "runtime_sec": 1.266817567004182,
+  "processing_latency_p50": 0.105446124500304,
+  "supported_multiclass": true,
+  "notes": "Hydra SSH toi cong 22.",
+  "binary": {
+    "accuracy": 0.951720150332466,
+    "precision": 0.29535864978902954,
+    "recall": 1.0,
+    "f1": 0.4560260586319218,
+    "confusion_matrix": [
+      [
+        3222,
+        167
+      ],
+      [
+        0,
+        70
+      ]
+    ],
+    "tp": 70,
+    "fp": 167,
+    "fn": 0,
+    "tn": 3222
+  },
+  "multiclass": {
+    "target_class": 14,
+    "target_name": "SSH-Bruteforce",
+    "accuracy_exact": 0.951720150332466,
+    "accuracy_type_group": 0.05897658282740677,
+    "pred_class_distribution": {
+      "0": 3222,
+      "14": 204,
+      "11": 31,
+      "12": 2
+    }
+  },
+  "time_to_first_correct_alert_sec": 12.300797939300537,
+  "detected_scenario": true
+}

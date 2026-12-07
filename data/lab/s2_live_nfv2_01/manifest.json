@@ -1,0 +1,37 @@
+{
+  "capture_id": "s2_live_nfv2_01",
+  "scenario_id": "S2",
+  "run_id": "live_nfv2_01",
+  "split": "lab-test",
+  "attacker_ip": "192.168.32.134",
+  "victim_ip": "192.168.32.130",
+  "monitor_ip": "192.168.32.135",
+  "mode": "live",
+  "model_bundle": "runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/best_bundle.pt",
+  "window_size": 2000,
+  "feature_profile": "zeek_nf_v2",
+  "tools": {},
+  "limits": {},
+  "windows": [
+    {
+      "start_ts": 1796658720.0,
+      "end_ts": 1796659020.0,
+      "label": "Attack",
+      "scenario_phase": "attack",
+      "dst_ports": [
+        22
+      ],
+      "notes": "S2 SSH brute-force mixed with background"
+    },
+    {
+      "start_ts": 1796659021.0,
+      "end_ts": 1796659320.0,
+      "label": "Benign",
+      "scenario_phase": "post",
+      "dst_ports": [],
+      "notes": "Post-attack background"
+    }
+  ],
+  "created_utc": "2026-12-07T16:22:37.137671+00:00",
+  "notes": "Live S2 SSH-Bruteforce mixed with background traffic"
+}
