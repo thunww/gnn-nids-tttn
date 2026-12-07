@@ -13,7 +13,7 @@
 
 | Hạng mục | Trạng thái 07/12 | Bằng chứng trong repo |
 |---|---|---|
-| **Offline ETL & E-GraphSAGE** (`NF-CSE-CIC-IDS2018-v2`) | ✅ Hoàn thành (`seed=42`, full 13,2M train) | `runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/test_metrics.json` |
+| **Offline ETL & E-GraphSAGE** (`UNSW-NB15-v2` & `CSE-CIC-IDS2018-v2`) | ✅ Hoàn thành (`seed=42`, full train, có đủ `test_metrics.json`) | `runs/{nf-unsw-nb15-v2,nf-cse-cic-ids2018-v2}/multiclass/graphsage_cb_seed42/test_metrics.json` |
 | **Baseline truyền thống** (RF, XGBoost trên CSE-CIC) | ✅ Giữ nguyên bản 1M (`subsampled`) | `data/processed_v2/nf-cse-cic-ids2018-v2/models/{binary,multiclass}/baseline_metrics_test.json` |
 | **Ablation đóng góp đồ thị** (`EdgeOnlyMLP` + Graph-Context) | ✅ Hoàn thành | `runs/.../mlp_edge_ablation_seed42/test_metrics.json`, `graph_context_ablation_shards0_3.json` |
 | **XAI** (GNNExplainer + Integrated Gradients) | ✅ Hoàn thành (24 cases + on-demand API) | `results/graduation/phase_reports/phase_03.md` |
@@ -119,3 +119,28 @@ Chạy liên tục **`3.600,01 giây`** (61 mẫu mỗi 60 giây) với Zeek 9.0
 - **Chịu lỗi & Log Rotation:** Đi qua mốc xoay log theo giờ lúc **`18:00:00`** (`conn.17:32:35-18:00:00.log.gz`, 800 KB → mở `conn.log` mới), `api/reader.py` bắt lại inode mới liên tục; **`max queue_depth = 20`**, **`drop_count = 0`**, **`error_count = 0`**.
 - **Độ trễ vận hành (58 mẫu khi `win >= 1`):** `proc_p50` cuối phiên **`201,59 ms`** (trung vị các phút `223,51 ms`), `proc_p95` cuối phiên **`358,33 ms`** (trung vị `295,64 ms`), `model_p50` **`22,20 ms`**.
 - **Tài nguyên & mất gói:** CPU `load1` trung vị **`0,14`** (tối đa `0,68`); RAM trống **`5.068,9 MB → 5.333,3 MB`** (không rò rỉ RAM); `capture_loss.log` sau rotation ghi **`0,0%` loss** (`0` gaps / `214.211` acks).
+
+---
+
+## 6. Bổ sung số liệu TEST bộ phụ `NF-UNSW-NB15-v2` (Multiclass) & Đối chiếu Yêu cầu Đề tài
+
+### 6.1. Kết quả `TEST` E-GraphSAGE Multiclass (`NF-UNSW-NB15-v2` — `357.500` flows)
+*(Nguồn: `runs/nf-unsw-nb15-v2/multiclass/graphsage_cb_seed42/test_metrics.json`, `hidden_dim = 32`, `seed = 42`)*
+
+| Phạm vi đánh giá | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC |
+|---|---:|---:|---:|---:|---:|---:|
+| **Toàn tập Test (`357.500` flows)** | **97,49%** | **50,20%** | **49,50%** | **0,4688** | **0,8252** | **0,9938** |
+| **Riêng Novel flows (`25.389` flows)** | 86,92% | 33,50% | 37,53% | 0,3392 | 0,7686 | 0,9535 |
+
+### 6.2. Đối chiếu nhanh Toàn bộ Yêu cầu Đề tài (Kỹ thuật & Thực nghiệm — cập nhật 08/12/2026)
+
+| Yêu cầu theo đề cương đồ án | Trạng thái | Bằng chứng xác nhận |
+|---|:---:|---|
+| Môi trường ảo hóa + Thống nhất lược đồ đặc trưng offline ↔ live | ✅ Đã hoàn thành | Lab 3 VM + `netflow_v2_fields.zeek` (20 trường `nf_*`) + `zeek_convert.py` (`45 passed`) |
+| Tiền xử lý, khử trùng lặp, chuẩn hóa NetFlow-v2 | ✅ Đã hoàn thành | ETL v2 cho cả `UNSW-NB15-v2` & `CSE-CIC-IDS2018-v2` (`flow_id_overlap = 0`) |
+| Baseline học máy truyền thống & GNN nhị phân $\rightarrow$ đa lớp | ✅ Đã hoàn thành | Đủ RF/XGBoost + E-GraphSAGE (Binary & Multiclass) + Ablation (`EdgeOnlyMLP` & Graph-Context) |
+| Giải thích mô hình trên đồ thị (đỉnh, cạnh, đặc trưng) | ✅ Đã hoàn thành | `src/explain/` (PyG `GNNExplainer` + Captum `IntegratedGradients`), 24 cases + API on-demand |
+| Pipeline bắt gói, cửa sổ trượt, dựng đồ thị, tích hợp model | ✅ Đã hoàn thành | `src/api/` đọc live Zeek `conn.log` $\rightarrow$ cửa sổ `2000` flows $\rightarrow$ `best_bundle.pt` multiclass |
+| Dashboard hiển thị cảnh báo, đồ thị luồng liên quan | ✅ Đã hoàn thành | `src/api/realtime_server.py` (cảnh báo đa lớp, tìm kiếm/phân trang, canvas đồ thị, XAI on-demand) |
+| Thực nghiệm $\ge$ 4 kịch bản tấn công trực tiếp trên hạ tầng ảo | ✅ Đã hoàn thành | 5 hồ sơ live có nhãn đối chứng `B0`, `S1–S4` (`data/lab/*_live_nfv2_01/`, `LIVE_SUMMARY.md`) |
+| Đánh giá Acc, Precision, Recall, F1, Ma trận nhầm lẫn & hiệu năng | ✅ Đã hoàn thành | Offline + Lab + Replay `1.005.000` flows (`soak_replay_nfv2.json`) + Live Soak 60 phút (`soak_live_60m.json`: `44.107` flows, `43` cửa sổ, `drop_count = 0`, qua log rotation `18:00:00`) |

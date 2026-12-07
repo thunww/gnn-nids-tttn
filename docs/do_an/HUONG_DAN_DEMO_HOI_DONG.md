@@ -7,7 +7,7 @@ Tài liệu này để **take note + chạy demo nhanh**. Ưu tiên lộ trình 
 | Mô hình | E-GraphSAGE multiclass CSE-CIC (`best_bundle.pt`) |
 | Đầu vào live | Zeek `conn.log` |
 | Dashboard | `http://<monitor>:8000` |
-| Topology mặc định | Attacker `192.168.207.194` · Victim `192.168.207.199` · Monitor `192.168.207.200` |
+| Topology lab hiện tại | Attacker `192.168.32.134` · Victim `192.168.32.130` · Monitor `192.168.32.135` *(hoặc dải `192.168.207.*` nếu đổi mạng ảo)* |
 
 **Zeek là gì?** Phần mềm giám sát mạng trên máy Monitor. Nó không tấn công; nó **ghi lại** các kết nối thành `conn.log`. Hệ thống của bạn đọc log đó → đổi sang đặc trưng giống NetFlow → dựng đồ thị → GNN dự đoán → hiện trên dashboard.
 
@@ -42,7 +42,7 @@ Làm **một lần**, trước ngày bảo vệ:
 
 ### A1. Bật Monitor (Zeek + dashboard)
 
-Trên **Monitor** (`192.168.207.200`), từ thư mục gốc repo:
+Trên **Monitor** (`192.168.32.135`), từ thư mục gốc repo:
 
 ```bash
 # 1) Đảm bảo Zeek đang ghi log (nếu dùng zeekctl)
@@ -54,6 +54,9 @@ sudo /opt/zeek/bin/zeekctl deploy
 sudo ip link set ens33 promisc on
 
 # 3) Chạy dashboard NIDS (live, đọc conn.log hiện tại)
+export NIDS_MONITOR_IP=192.168.32.135
+export NIDS_VICTIM_IP=192.168.32.130
+export NIDS_ATTACKER_IP=192.168.32.134
 export NIDS_CONN_LOG=/opt/zeek/logs/current/conn.log
 export NIDS_REPLAY=0
 # Cửa sổ chuẩn lúc train = 2000. Demo nhanh có thể tạm 200–500 nếu hội đồng ít thời gian,
@@ -61,11 +64,11 @@ export NIDS_REPLAY=0
 export NIDS_WINDOW_SIZE=2000
 
 cd /path/to/gnn-nids-tttn
-source .venv/bin/activate   # hoặc đường dẫn venv của bạn
+source .venv/bin/activate   # hoặc .venv-linux/bin/activate
 python -m uvicorn api.realtime_server:app --app-dir src --host 0.0.0.0 --port 8000
 ```
 
-Mở trình duyệt: `http://192.168.207.200:8000`
+Mở trình duyệt: `http://192.168.32.135:8000`
 
 Kiểm tra nhanh:
 
@@ -89,8 +92,8 @@ Model cần đủ số flow trong cửa sổ (mặc định 2000) mới suy lu�
 Trên **Attacker hoặc Victim** (không phải Monitor):
 
 ```bash
-# Sinh ~10 flow/giây tới máy kia; chạy đến khi thanh progress trên dashboard gần đầy
-python3 scripts/background_traffic_generator.py 192.168.207.199 --rate 10
+# Sinh ~10 flow/giây tới máy Victim; chạy đến khi thanh progress trên dashboard gần đầy
+python3 scripts/background_traffic_generator.py 192.168.32.130 --rate 10
 # Ctrl+C khi dashboard đã xử lý ít nhất 1 cửa sổ, hoặc khi gần đủ 2000 flow
 ```
 
@@ -103,14 +106,14 @@ python3 scripts/background_traffic_generator.py 192.168.207.199 --rate 10
 
 ### A3. Demo kịch bản (chọn 2–3 cái, không cần đủ 5)
 
-Thứ tự gợi ý khi bảo vệ: **B0 → S1 hoặc S2 → (tuỳ thời gian) S3 hoặc S4**.
+Thứ tự gợi ý khi bảo vệ: **B0 → S1 hoặc S2 → S4** *(nên ưu tiên S1, S2, S4 vì cả 3 đều đã kiểm chứng chạy thật ổn định; không khuyến nghị demo live S3 LOIC-UDP vì giới hạn quy mô gói & ngữ cảnh HOIC đã chứng minh trong báo cáo)*.
 
 Trên **Attacker**, mỗi lần ghi lại giờ bắt đầu/kết thúc (script đã `echo START/END`).
 
 #### B0 — Traffic hợp lệ (đối chứng false positive)
 
 ```bash
-bash scripts/lab/b0_benign.sh 192.168.207.199
+bash scripts/lab/b0_benign.sh 192.168.32.130
 ```
 
 | Việc xảy ra | Ý nghĩa khi demo |
@@ -122,7 +125,7 @@ bash scripts/lab/b0_benign.sh 192.168.207.199
 
 ```bash
 # Nên dùng wordlist ngắn để demo nhanh, ví dụ tạo file /tmp/wl.txt vài chục mật khẩu
-bash scripts/lab/s1_ftp_bruteforce.sh 192.168.207.199 demo_target /tmp/wl.txt
+bash scripts/lab/s1_ftp_bruteforce.sh 192.168.32.130 demo_target /tmp/wl.txt
 ```
 
 | Việc xảy ra | Ý nghĩa |
@@ -134,7 +137,7 @@ bash scripts/lab/s1_ftp_bruteforce.sh 192.168.207.199 demo_target /tmp/wl.txt
 #### S2 — SSH brute-force (khuyến nghị)
 
 ```bash
-bash scripts/lab/s2_ssh_bruteforce.sh 192.168.207.199 demo_target /tmp/wl.txt
+bash scripts/lab/s2_ssh_bruteforce.sh 192.168.32.130 demo_target /tmp/wl.txt
 ```
 
 | Việc xảy ra | Ý nghĩa |
@@ -145,19 +148,19 @@ bash scripts/lab/s2_ssh_bruteforce.sh 192.168.207.199 demo_target /tmp/wl.txt
 #### S3 — UDP có giới hạn (hình LOIC-UDP)
 
 ```bash
-bash scripts/lab/s3_udp_loic.sh 192.168.207.199 45 20
+bash scripts/lab/s3_udp_loic.sh 192.168.32.130 45 20
 ```
 
 | Việc xảy ra | Ý nghĩa |
 |---|---|
 | Nhiều gói UDP tới `:80`, không phải HTTP | Quá tải bước nhận gói, không mở phiên web |
-| Kỳ vọng lớp `DDOS attack-LOIC-UDP` | Một nguồn trong lab. Tên lớp mang chữ DDoS vì công cụ gốc do nhiều máy cùng bắn |
+| Kết quả đã kiểm chứng trên lab (`s3_live_nfv2_01`) | Model dự đoán `Benign` (`0/5.186`) do lệch quy mô (`36` gói vs trung vị `99.754` gói lúc train) và thiếu cụm `HOIC` đa nguồn — **chỉ dùng phân tích domain shift, không chọn làm kịch bản demo chính** |
 | Zeek ghi flow sau khoảng im lặng | UDP không đóng phiên; `conn.log` thường xuất hiện khoảng một phút sau gói cuối |
 
 #### S4 — HTTP DoS có giới hạn
 
 ```bash
-bash scripts/lab/s4_http_dos_bounded.sh 192.168.207.199 20 30
+bash scripts/lab/s4_http_dos_bounded.sh 192.168.32.130 20 30
 # 20 giây, 30 kết nối đồng thời — chỉnh nhỏ hơn nếu máy yếu
 ```
 
@@ -280,9 +283,9 @@ Mẫu `manifest.json` (rút gọn):
   "scenario_id": "S1",
   "run_id": "s1_lab-test_run01_eval",
   "split": "lab-test",
-  "attacker_ip": "192.168.207.194",
-  "victim_ip": "192.168.207.199",
-  "monitor_ip": "192.168.207.200",
+  "attacker_ip": "192.168.32.134",
+  "victim_ip": "192.168.32.130",
+  "monitor_ip": "192.168.32.135",
   "mode": "live",
   "model_bundle": "runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/best_bundle.pt",
   "window_size": 2000,
@@ -305,20 +308,20 @@ Mẫu `manifest.json` (rút gọn):
 | Realtime thật sự? | Near-realtime theo **cửa sổ flow** (Zeek ghi sau khi kết nối kết thúc/timeout), không phải từng packet. |
 | Vì sao cần 2000 flow? | Trùng cấu hình lúc train; cửa sổ quá nhỏ đổi phân bố đồ thị. |
 | XAI chứng minh tấn công? | Không — giải thích **quyết định mô hình** trên snapshot. |
-| S3 nhận đúng PortScan? | S3 không còn là port scan. Kịch bản hiện tại là UDP, lớp kỳ vọng `DDOS attack-LOIC-UDP`. |
-| Zeek thiếu feature NetFlow? | Một phần feature xấp xỉ/điền mean train — giới hạn đã nêu trong docs. |
+| S3 nhận đúng PortScan? | CSE-CIC không có lớp PortScan/Recon. Kịch bản S3 được thiết kế lại sang UDP (`LOIC-UDP`) nhưng kiểm chứng định lượng cho thấy thất bại do lệch quy mô gói (`36` vs `99.754`) và phụ thuộc cụm `HOIC` — demo tập trung B0, S1, S2, S4. |
+| Zeek thiếu feature NetFlow? | Đã khắc phục bằng `scripts/zeek/netflow_v2_fields.zeek` (Zeek 9.0.2 xuất đủ 20 trường `nf_*` gói tin + IP-level bytes). Chỉ còn khác biệt nhỏ từ lỗi tràn 32-bit `FLOW_DURATION_MILLISECONDS` trong CSV gốc 2018. |
 
 ---
 
 ## Checklist 5 phút trước khi hội đồng vào
 
-- [ ] Ping được 194 ↔ 199 ↔ 200  
-- [ ] `zeekctl status` OK, `conn.log` đang tăng size  
+- [ ] Ping được `.134` ↔ `.130` ↔ `.135` (hoặc kiểm tra lại `ip a` trên 3 VM)  
+- [ ] `zeekctl status` OK, `conn.log` đang tăng size và có các cột `nf_*`  
 - [ ] `curl localhost:8000/health` → `model_loaded: true`  
 - [ ] Dashboard mở sẵn trên máy chiếu  
 - [ ] Wordlist `/tmp/wl.txt` sẵn trên attacker  
-- [ ] Đã quyết định demo **S1 + S2** (hoặc S1 + S4)  
-- [ ] Có plan B: replay `sample_conn.log` trên laptop  
+- [ ] Đã quyết định demo **B0 + S1 + S2 + S4** (chỉ dùng B0/S1/S4 hoặc S1/S2 tùy thời gian)  
+- [ ] Có plan B: replay `data/lab/s1_live_nfv2_01/conn.log` hoặc `sample_conn.log` trên laptop  
 
 ---
 

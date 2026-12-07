@@ -7,15 +7,11 @@ Tài liệu này liệt kê **các phần còn thiếu** ngoài phạm vi đã h
 
 ## 1. Phần Thực nghiệm & Số liệu trên Google Colab / Drive (nếu bổ sung)
 
-### 1.1. Số liệu tập `TEST` cho `NF-UNSW-NB15-v2` (Multiclass)
-- **Hiện trạng:** Trong `results/graduation/phase_reports/phase_02.md`, phần Multiclass của `NF-UNSW-NB15-v2` hiện mới ghi nhận kết quả trên tập **`VAL`** (`E-GraphSAGE`: Acc `97,47%`, F1-macro `0,4529`; `RF`: `98,13%` / `0,6716`; `XGBoost`: `98,05%` / `0,6078`), và trên máy Monitor không có thư mục `data/processed_v2/nf-unsw-nb15-v2/` hay `runs/nf-unsw-nb15-v2/`.
-- **Cần làm:**
-  1. Kiểm tra trên Google Drive (`MyDrive/GNN-NIDS_TTTN/`) xem đã có file `test_metrics.json` và `models/multiclass/baseline_metrics_test.json` cho `nf-unsw-nb15-v2` chưa; nếu có thì copy về repo để trích đúng số liệu tập `TEST`.
-  2. Nếu chưa chạy `--eval-test` cho UNSW Multiclass trên Colab, chạy 1 lần trên Colab:
-     ```bash
-     python src/models/train_gnn_v2.py --dataset nf-unsw-nb15-v2 --task multiclass --loss cb --seed 42 --eval-test
-     python src/models/train_baseline_v2.py --dataset nf-unsw-nb15-v2 --task multiclass --eval-test
-     ```
+### 1.1. Số liệu tập `TEST` cho `NF-UNSW-NB15-v2` (Multiclass) — **ĐÃ ĐỒNG BỘ (08/12/2026)**
+- **Trạng thái mới nhất:** Đã tải xong trọn bộ kết quả `runs/nf-unsw-nb15-v2/multiclass/graphsage_cb_seed42/test_metrics.json` từ Google Drive về máy local.
+- **Số liệu TEST chính thức của E-GraphSAGE Multiclass trên `NF-UNSW-NB15-v2` (`357.500` flows):**
+  - `Accuracy`: **`97,49%`** · `Precision-macro`: **`50,20%`** · `Recall-macro`: **`49,50%`** · `F1-macro`: **`0,4688`** · `MCC`: **`0,8252`** · `AUC-ROC`: **`0,9938`** *(Novel-only `25.389` flows: Acc `86,92%`, F1-macro `0,3392`)*.
+- *(Tùy chọn bổ sung nhỏ nếu muốn: lấy thêm `test_metrics.json` bản Binary UNSW và `baseline_metrics_test.json` cho UNSW từ Drive về máy để đủ bảng so sánh phụ).*
 
 ### 1.2. Đa seed cho mô hình chính `E-GraphSAGE` (`seed = 43, 44`) — *Tùy chọn theo ngân sách Colab*
 - **Hiện trạng:** Hiện chỉ có 1 lần chạy đầy đủ `runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/`. Máy Monitor chỉ lưu 4 `test_shard`, không lưu 52 `train_shard` / 12 `val_shard` (~15 GB) nên không thể chạy thêm seed tại đây.
@@ -40,7 +36,7 @@ Tài liệu này liệt kê **các phần còn thiếu** ngoài phạm vi đã h
      - Kết quả XAI (24 case IG + GNNExplainer từ `phase_03.md`).
      - Kiến trúc đồng bộ 39 đặc trưng Zeek 9.0.2 (`netflow_v2_fields.zeek` + `zeek_convert.py`) & bảng A/B trước–sau nâng cấp Zeek.
      - Kết quả thực nghiệm live 5 kịch bản (B0, S1–S4 có nền xen kẽ) + ma trận nhầm lẫn + phân tích định lượng nguyên nhân S3 (`LOIC-UDP` domain shift & ngữ cảnh nút `HOIC`).
-     - Số liệu vận hành (`soak_replay_nfv2.json` + `soak_live_60m.json` sau khi chạy Mục 2).
+     - Số liệu vận hành (`soak_replay_nfv2.json` + `soak_live_60m.json` — đã hoàn thành ở Mục 2).
   2. Hoàn thiện sơ đồ kiến trúc tổng thể, kiểm tra trích dẫn `Nhom_A05/refs.bib`, biên dịch PDF sạch không lỗi LaTeX.
   3. Chuẩn bị slide bảo vệ (12–15 phút) và diễn tập kịch bản demo theo [HUONG_DAN_DEMO_HOI_DONG.md](HUONG_DAN_DEMO_HOI_DONG.md) (lưu ý dùng IP mới `192.168.32.134 / .130 / .135` và có sẵn Plan B replay từ `data/lab/*_live_nfv2_01/conn.log`).
 
@@ -48,6 +44,5 @@ Tài liệu này liệt kê **các phần còn thiếu** ngoài phạm vi đã h
 
 ## 4. Đồng bộ & Dọn sạch Git trước khi Nộp/Backup
 
-- **Cần làm:**
-  - Cập nhật IP mặc định trong [HUONG_DAN_DEMO_HOI_DONG.md](HUONG_DAN_DEMO_HOI_DONG.md) hoặc ghi chú rõ cặp IP máy lab hiện tại (`192.168.32.134 / .130 / .135`) để ngày demo không bấm nhầm dải `192.168.207.*`.
-  - Kiểm tra `git status` trên nhánh `main`, chuẩn hóa ký tự xuống dòng (nếu có file CRLF từ Windows làm nhiễu diff), commit sạch mã nguồn + báo cáo + `metrics.json`/`manifest.json` (không commit file tạm hay checkpoint lớn ngoài cấu hình `.gitignore`).
+- **Trạng thái đã xong (08/12/2026):** Đã cập nhật IP lab mới (`192.168.32.134 / .130 / .135`), khuyến nghị kịch bản demo `B0 + S1 + S2 + S4` và mô tả nâng cấp Zeek 9.0.2 trong [HUONG_DAN_DEMO_HOI_DONG.md](HUONG_DAN_DEMO_HOI_DONG.md).
+- **Còn lại:** Sau khi gộp xong nhánh `main` (với `soak_live_60m.json` từ Monitor), kiểm tra `git status` trên nhánh `main` phía Windows để kéo bản mới nhất trước khi biên dịch/nộp báo cáo.
