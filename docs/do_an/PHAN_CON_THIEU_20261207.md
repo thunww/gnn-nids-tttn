@@ -25,21 +25,9 @@ Tài liệu này liệt kê **các phần còn thiếu** ngoài phạm vi đã h
 
 ---
 
-## 2. Vận hành Live Soak Test 60 phút liên tục trên Lab
+## 2. Vận hành Live Soak Test 60 phút liên tục trên Lab — ✅ ĐÃ HOÀN THÀNH (07/12/2026)
 
-- **Hiện trạng:** Đã có benchmark replay tốc độ cao (`1.005.000` flows trong `120,09s` tại `results/graduation/realtime/soak_replay_nfv2.json`) và các phiên live thực nghiệm B0, S1–S4 (~20–30 phút tổng hợp), **nhưng chưa có log giám sát liên tục đúng 60 phút thời gian thực** theo checklist `docs/do_an/phase_04_realtime_dashboard.md`.
-- **Cần làm trên máy Monitor (`192.168.32.135`):**
-  1. Bật `uvicorn`:
-     ```bash
-     NIDS_MONITOR_IP=192.168.32.135 NIDS_VICTIM_IP=192.168.32.130 NIDS_ATTACKER_IP=192.168.32.134 \
-     PYTHONPATH=src ./.venv-linux/bin/python -m uvicorn api.realtime_server:app --app-dir src --host 0.0.0.0 --port 8000
-     ```
-  2. Trên Attacker (`192.168.32.134`), chạy nền `python3 scripts/background_traffic_generator.py 192.168.32.130 --rate 10` trong 60 phút (có thể bắn xen vài đợt S1/S4 ngắn giữa chừng).
-  3. Trên Monitor, chạy script thu log từng phút (ghi ra `results/graduation/realtime/soak_live_60m.json`):
-     ```bash
-     PYTHONPATH=src ./.venv-linux/bin/python scripts/soak_benchmark.py live --duration-sec 3600 --interval-sec 60 --out results/graduation/realtime/soak_live_60m.json
-     ```
-  4. Kiểm tra lại `sudo /opt/zeek/bin/zeekctl netstats` và `/opt/zeek/logs/current/capture_loss.log` sau 60 phút (đồng thời kiểm tra log rotation qua giờ của Zeek không làm dừng `realtime_server.py`).
+- Đã hoàn tất chạy liên tục **`3.600,01 giây`** (60 phút, từ `17:33` qua mốc log rotation `18:00:00` tới `18:34`), lưu kết quả tại `results/graduation/realtime/soak_live_60m.json`: `44.107` flows, `43` cửa sổ `2000`, `drop_count = 0`, `error_count = 0`, `proc_p50 = 201,59 ms`, `proc_p95 = 358,33 ms`, `capture_loss = 0,0%`. Không cần chạy lại mục này.
 
 ---
 

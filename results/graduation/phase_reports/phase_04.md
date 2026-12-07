@@ -49,14 +49,16 @@ python -m pytest src/api/tests/test_phase04.py -v
 
 **14/14 passed** trong `src/api/tests/` (`pytest src -q` đạt `45 passed, 1 skipped`).
 
-Benchmark replay đa giai đoạn (`scripts/soak_benchmark.py replay`, 120,09s trên CPU, `window_size=2000`, `overlap=0.5`, file `results/graduation/realtime/soak_replay_nfv2.json`): tổng cộng **1.005.000 flows / 1.004 cửa sổ**, thông lượng trung bình **`8.368,7 flows/s`**, `proc_p50 = 112,41 ms`, `proc_p95 = 161,85 ms`, `model_p50 = 6,40 ms`, `model_p95 = 10,12 ms`, RAM RSS ổn định **`586,2 → 586,6 MB`**. Zeek live `capture_loss.log` ghi nhận mất gói `0,0%` – `0,0012%`.
+Benchmark replay đa giai đoạn (`scripts/soak_benchmark.py replay`, 120,09s trên CPU, `window_size=2000`, `overlap=0.5`, file `results/graduation/realtime/soak_replay_nfv2.json`): tổng cộng **1.005.000 flows / 1.004 cửa sổ**, thông lượng trung bình **`8.368,7 flows/s`**, `proc_p50 = 112,41 ms`, `proc_p95 = 161,85 ms`, `model_p50 = 6,40 ms`, `model_p95 = 10,12 ms`, RAM RSS ổn định **`586,2 → 586,6 MB`**.
+
+Soak test live **60 phút liên tục** (`scripts/soak_benchmark.py live --duration-sec 3600`, file `results/graduation/realtime/soak_live_60m.json`): chạy **`3.600,01s`** đi qua mốc Zeek log rotation `18:00:00` (`conn.17:32:35-18:00:00.log.gz` → `conn.log` mới), xử lý `195 → 44.107` flows (`43` cửa sổ `2000`), **`drop_count = 0`**, **`error_count = 0`**, `max queue_depth = 20`, `proc_p50 = 201,59 ms` (trung vị `223,51 ms`), `proc_p95 = 358,33 ms`, `model_p50 = 22,20 ms`, CPU `load1` trung vị `0,14`, Zeek `capture_loss.log` sau rotation ghi **`0,0%`**.
 
 ## 5. Giới hạn
 
 1. Đã đồng bộ 20 trường packet-level `nf_*` trên Zeek 9.0.2 (`scripts/zeek/netflow_v2_fields.zeek`) + byte tầng IP trong `zeek_convert.py`, loại bỏ xấp xỉ mặc định cho TTL, TCP window, histogram, TCP flags, retransmit và duration 2 chiều.  
 2. Cửa sổ train chuẩn = 2000; demo local có thể giảm bằng `NIDS_WINDOW_SIZE` (ghi rõ khi báo cáo).  
 3. Snapshot XAI chỉ giữ ~64 cửa sổ gần nhất trong RAM.  
-4. Đã có benchmark replay 1,005M flows và các phiên live ~20–30 phút; soak live 60 phút liên tục có sẵn lệnh `scripts/soak_benchmark.py live --duration-sec 3600` (xem `docs/do_an/PHAN_CON_THIEU_20261207.md`).
+4. Đã hoàn thành cả benchmark replay 1,005M flows lẫn soak live 60 phút qua log rotation thực tế.
 
 ## 6. Checklist nghiệm thu (code)
 
@@ -67,4 +69,4 @@ Benchmark replay đa giai đoạn (`scripts/soak_benchmark.py replay`, 120,09s t
 - [x] Dedup unique alert theo uid  
 - [x] Graph + XAI on-demand đúng snapshot  
 - [x] Health có latency p50/p95 + đồng bộ số cửa sổ/flow khi F5 trình duyệt  
-- [x] Benchmark replay 1,005M flows p50/p95 theo giai đoạn; soak live 60 phút ghi nhận vào danh sách việc còn lại (`PHAN_CON_THIEU_20261207.md`)
+- [x] Benchmark replay 1,005M flows & soak live 60 phút qua log rotation (`soak_live_60m.json`)

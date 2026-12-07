@@ -19,7 +19,7 @@
 | **XAI** (GNNExplainer + Integrated Gradients) | ✅ Hoàn thành (24 cases + on-demand API) | `results/graduation/phase_reports/phase_03.md` |
 | **Đồng bộ 39 đặc trưng Zeek ↔ NetFlow V2** | ✅ Hoàn thành (Zeek 9.0.2 + 20 trường `nf_*`) | `scripts/zeek/netflow_v2_fields.zeek`, `src/api/zeek_convert.py`, `45 passed` |
 | **Thực nghiệm live có nhãn B0, S1–S4** (kèm nền sạch xen kẽ) | ✅ Hoàn thành + đối chiếu A/B | `data/lab/{b0,s1,s2,s3,s4}_live_nfv2_01/`, `results/graduation/lab/LIVE_SUMMARY.md` |
-| **Đo thông lượng & độ trễ p50/p95 theo giai đoạn** | ✅ Hoàn thành replay 1,005M flows (live 60p chạy tiếp bằng script) | `scripts/soak_benchmark.py`, `results/graduation/realtime/soak_replay_nfv2.json` |
+| **Đo thông lượng & Soak test live 60 phút** | ✅ Hoàn thành (replay 1,005M flows + **live 60 phút** qua log rotation) | `scripts/soak_benchmark.py`, `soak_replay_nfv2.json`, `soak_live_60m.json` |
 | **Viết báo cáo LaTeX & Slide (Phase 06)** | ⬜ Còn lại | Xem `PHAN_CON_THIEU_20261207.md` |
 
 ---
@@ -112,3 +112,10 @@
 | RAM RSS tiến trình | `586,2 MB` | `586,2` – `586,6 MB` | **`586,6 MB`** (ổn định, không rò rỉ bộ nhớ) |
 
 Trên Zeek live (`/opt/zeek/logs/current/capture_loss.log`), tỷ lệ mất gói đo thực tế ở mức **`0,0%` – `0,0012%`**.
+
+### 5.2. Soak test live 60 phút liên tục (`results/graduation/realtime/soak_live_60m.json`)
+Chạy liên tục **`3.600,01 giây`** (61 mẫu mỗi 60 giây) với Zeek 9.0.2 + `uvicorn` (`window_size=2000`, `overlap=0.5`) và lưu lượng nền thực tế từ `background_traffic_generator.py` sang Victim `192.168.32.130`:
+- **Tổng lượng xử lý:** `195 → 44.107` flows (`43.912` flow mới, ~`12,2 flows/s`), **`43` cửa sổ đầy đủ**.
+- **Chịu lỗi & Log Rotation:** Đi qua mốc xoay log theo giờ lúc **`18:00:00`** (`conn.17:32:35-18:00:00.log.gz`, 800 KB → mở `conn.log` mới), `api/reader.py` bắt lại inode mới liên tục; **`max queue_depth = 20`**, **`drop_count = 0`**, **`error_count = 0`**.
+- **Độ trễ vận hành (58 mẫu khi `win >= 1`):** `proc_p50` cuối phiên **`201,59 ms`** (trung vị các phút `223,51 ms`), `proc_p95` cuối phiên **`358,33 ms`** (trung vị `295,64 ms`), `model_p50` **`22,20 ms`**.
+- **Tài nguyên & mất gói:** CPU `load1` trung vị **`0,14`** (tối đa `0,68`); RAM trống **`5.068,9 MB → 5.333,3 MB`** (không rò rỉ RAM); `capture_loss.log` sau rotation ghi **`0,0%` loss** (`0` gaps / `214.211` acks).
