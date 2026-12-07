@@ -13,7 +13,7 @@
 
 | Hạng mục | Trạng thái 07/12 | Bằng chứng trong repo |
 |---|---|---|
-| **Offline ETL & E-GraphSAGE** (`NF-CSE-CIC-IDS2018-v2`) | ✅ Hoàn thành (`seed=42`, full 13,2M train) | `runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/test_metrics.json` |
+| **Offline ETL & E-GraphSAGE** (`UNSW-NB15-v2` & `CSE-CIC-IDS2018-v2`) | ✅ Hoàn thành (`seed=42`, full train, có đủ `test_metrics.json`) | `runs/{nf-unsw-nb15-v2,nf-cse-cic-ids2018-v2}/multiclass/graphsage_cb_seed42/test_metrics.json` |
 | **Baseline truyền thống** (RF, XGBoost trên CSE-CIC) | ✅ Giữ nguyên bản 1M (`subsampled`) | `data/processed_v2/nf-cse-cic-ids2018-v2/models/{binary,multiclass}/baseline_metrics_test.json` |
 | **Ablation đóng góp đồ thị** (`EdgeOnlyMLP` + Graph-Context) | ✅ Hoàn thành | `runs/.../mlp_edge_ablation_seed42/test_metrics.json`, `graph_context_ablation_shards0_3.json` |
 | **XAI** (GNNExplainer + Integrated Gradients) | ✅ Hoàn thành (24 cases + on-demand API) | `results/graduation/phase_reports/phase_03.md` |
@@ -112,3 +112,28 @@
 | RAM RSS tiến trình | `586,2 MB` | `586,2` – `586,6 MB` | **`586,6 MB`** (ổn định, không rò rỉ bộ nhớ) |
 
 Trên Zeek live (`/opt/zeek/logs/current/capture_loss.log`), tỷ lệ mất gói đo thực tế ở mức **`0,0%` – `0,0012%`**.
+
+---
+
+## 6. Bổ sung số liệu TEST bộ phụ `NF-UNSW-NB15-v2` (Multiclass) & Đối chiếu Yêu cầu Đề tài
+
+### 6.1. Kết quả `TEST` E-GraphSAGE Multiclass (`NF-UNSW-NB15-v2` — `357.500` flows)
+*(Nguồn: `runs/nf-unsw-nb15-v2/multiclass/graphsage_cb_seed42/test_metrics.json`, `hidden_dim = 32`, `seed = 42`)*
+
+| Phạm vi đánh giá | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC |
+|---|---:|---:|---:|---:|---:|---:|
+| **Toàn tập Test (`357.500` flows)** | **97,49%** | **50,20%** | **49,50%** | **0,4688** | **0,8252** | **0,9938** |
+| **Riêng Novel flows (`25.389` flows)** | 86,92% | 33,50% | 37,53% | 0,3392 | 0,7686 | 0,9535 |
+
+### 6.2. Đối chiếu nhanh Toàn bộ Yêu cầu Đề tài (Kỹ thuật & Thực nghiệm — cập nhật 08/12/2026)
+
+| Yêu cầu theo đề cương đồ án | Trạng thái | Bằng chứng xác nhận |
+|---|:---:|---|
+| Môi trường ảo hóa + Thống nhất lược đồ đặc trưng offline ↔ live | ✅ Đã hoàn thành | Lab 3 VM + `netflow_v2_fields.zeek` (20 trường `nf_*`) + `zeek_convert.py` (`45 passed`) |
+| Tiền xử lý, khử trùng lặp, chuẩn hóa NetFlow-v2 | ✅ Đã hoàn thành | ETL v2 cho cả `UNSW-NB15-v2` & `CSE-CIC-IDS2018-v2` (`flow_id_overlap = 0`) |
+| Baseline học máy truyền thống & GNN nhị phân $\rightarrow$ đa lớp | ✅ Đã hoàn thành | Đủ RF/XGBoost + E-GraphSAGE (Binary & Multiclass) + Ablation (`EdgeOnlyMLP` & Graph-Context) |
+| Giải thích mô hình trên đồ thị (đỉnh, cạnh, đặc trưng) | ✅ Đã hoàn thành | `src/explain/` (PyG `GNNExplainer` + Captum `IntegratedGradients`), 24 cases + API on-demand |
+| Pipeline bắt gói, cửa sổ trượt, dựng đồ thị, tích hợp model | ✅ Đã hoàn thành | `src/api/` đọc live Zeek `conn.log` $\rightarrow$ cửa sổ `2000` flows $\rightarrow$ `best_bundle.pt` multiclass |
+| Dashboard hiển thị cảnh báo, đồ thị luồng liên quan | ✅ Đã hoàn thành | `src/api/realtime_server.py` (cảnh báo đa lớp, tìm kiếm/phân trang, canvas đồ thị, XAI on-demand) |
+| Thực nghiệm $\ge$ 4 kịch bản tấn công trực tiếp trên hạ tầng ảo | ✅ Đã hoàn thành | 5 hồ sơ live có nhãn đối chứng `B0`, `S1–S4` (`data/lab/*_live_nfv2_01/`, `LIVE_SUMMARY.md`) |
+| Đánh giá Acc, Precision, Recall, F1, Ma trận nhầm lẫn & hiệu năng | ⏳ ~98% *(chờ soak 60p)* | Offline + Lab + Replay `1.005.000` flows xong; đang chạy bổ sung `soak_live_60m` trên Monitor |
