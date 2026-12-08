@@ -18,12 +18,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import numpy as np
+import pandas as pd
 import pyarrow.parquet as pq
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from etl.protocol import SPLIT_COL, TARGET_COLS, load_mapping
+from etl.protocol import FLOW_ID_COL, SPLIT_COL, TARGET_COLS, load_mapping
 from models.gnn_config import CB_BETA, WEIGHT_DECAY
 from models.train_baseline_v2 import task_metrics
 
@@ -63,18 +64,24 @@ def _split_row_groups(pf: pq.ParquetFile, split: str) -> list[int]:
 
 
 def _read_rg_tensors(
-    pf: pq.ParquetFile, rg: int, split: str, feats: list[str], target_col: str
-) -> tuple[torch.Tensor, torch.Tensor]:
-    tbl = pf.read_row_group(rg, columns=feats + [target_col, SPLIT_COL])
+    pf: pq.ParquetFile, rg: int, split: str, feats: list[str], target_col: str, with_ids: bool = False
+):
+    """Doc 1 row-group cua split. with_ids=True tra them mang flow_id (cung thu tu hang)."""
+    cols = feats + [target_col, SPLIT_COL] + ([FLOW_ID_COL] if with_ids else [])
+    tbl = pf.read_row_group(rg, columns=cols)
     sp = tbl.column(SPLIT_COL).to_numpy(zero_copy_only=False)
     mask = sp == split
     if not mask.any():
-        return torch.empty((0, len(feats)), dtype=torch.float32), torch.empty((0,), dtype=torch.long)
+        empty = (torch.empty((0, len(feats)), dtype=torch.float32), torch.empty((0,), dtype=torch.long))
+        return (*empty, np.empty((0,), dtype=np.int64)) if with_ids else empty
     X = np.empty((int(mask.sum()), len(feats)), dtype=np.float32)
     for j, c in enumerate(feats):
         arr = tbl.column(c).to_numpy(zero_copy_only=False)
         X[:, j] = arr[mask]
     y = tbl.column(target_col).to_numpy(zero_copy_only=False)[mask].astype(np.int64)
+    if with_ids:
+        ids = tbl.column(FLOW_ID_COL).to_numpy(zero_copy_only=False)[mask].astype(np.int64)
+        return torch.from_numpy(X), torch.from_numpy(y), ids
     return torch.from_numpy(X), torch.from_numpy(y)
 
 
@@ -95,11 +102,17 @@ def evaluate_split(
     target_col: str,
     mapping: dict,
     batch_size: int = 32768,
-) -> tuple[dict, np.ndarray, np.ndarray]:
+    collect: bool = False,
+):
+    """collect=False: (metrics, y_true, y_pred). collect=True: them proba va flow_id
+    (metrics, y_true, y_pred, proba, ids) de tinh metric tren tap con (vd flow moi)."""
     model.eval()
-    ys, preds, probs = [], [], []
+    ys, preds, probs, id_parts = [], [], [], []
     for rg in rgs:
-        X, y = _read_rg_tensors(pf, rg, split, feats, target_col)
+        if collect:
+            X, y, ids_rg = _read_rg_tensors(pf, rg, split, feats, target_col, with_ids=True)
+        else:
+            X, y = _read_rg_tensors(pf, rg, split, feats, target_col)
         if len(y) == 0:
             continue
         for start in range(0, len(y), batch_size):
@@ -109,12 +122,35 @@ def evaluate_split(
             preds.append(logits.argmax(dim=1).numpy())
             probs.append(p.numpy())
         ys.append(y.numpy())
+        if collect:
+            id_parts.append(ids_rg)
         del X, y
     y_true = np.concatenate(ys)
     y_pred = np.concatenate(preds)
     proba = np.concatenate(probs)
     metrics = task_metrics(y_true, y_pred, proba, mapping)
+    if collect:
+        return metrics, y_true, y_pred, proba, np.concatenate(id_parts)
     return metrics, y_true, y_pred
+
+
+def novel_only_metrics(
+    y_true: np.ndarray, y_pred: np.ndarray, proba: np.ndarray, ids: np.ndarray, novel_ids: np.ndarray, mapping: dict
+) -> dict:
+    """Metric tren cac flow 'moi' (vector dac trung khong xuat hien o train) -- cung dinh nghia
+    voi baseline_metrics_*.json va test_metrics.json cua GNN ('novel_only')."""
+    mask = np.isin(ids, novel_ids)
+    out = {"flows": int(mask.sum())}
+    if mask.any():
+        m = task_metrics(y_true[mask], y_pred[mask], proba[mask], mapping)
+        m.pop("per_class", None)
+        out.update(m)
+    return out
+
+
+def load_novel_test_ids(path: Path) -> np.ndarray:
+    nv = pd.read_parquet(path)
+    return nv.loc[nv[SPLIT_COL] == "test", FLOW_ID_COL].to_numpy(dtype=np.int64)
 
 
 def main() -> int:
@@ -130,6 +166,10 @@ def main() -> int:
     p.add_argument("--batch-size", type=int, default=8192)
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--patience", type=int, default=4)
+    p.add_argument("--novel-ids", type=Path, default=None,
+                   help="novel_flow_ids.parquet (mac dinh: <processed>/<dataset>/novel_flow_ids.parquet)")
+    p.add_argument("--eval-only", action="store_true",
+                   help="bo qua train: nap <out-dir>/best.pt, danh gia test (+ flow moi), ghi de test_metrics.json")
     args = p.parse_args()
 
     set_seed(args.seed)
@@ -148,26 +188,38 @@ def main() -> int:
     val_rgs = _split_row_groups(pf, "val")
     test_rgs = _split_row_groups(pf, "test")
 
-    # Compute exact class counts from train split
-    counts = np.zeros(num_classes, dtype=np.int64)
-    for rg in train_rgs:
-        _, y = _read_rg_tensors(pf, rg, "train", [], target_col)
-        if len(y) > 0:
-            counts += np.bincount(y.numpy(), minlength=num_classes)
-    weights = _cb_weights(counts)
-    print(f"[mlp] train_flows={int(counts.sum())}, train_rgs={len(train_rgs)}, val_rgs={len(val_rgs)}, test_rgs={len(test_rgs)}")
-
+    best_path = out_dir / "best.pt"
     model = EdgeOnlyMLP(len(feats), args.hidden_dim, num_classes, args.dropout)
-    opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=WEIGHT_DECAY)
-    criterion = nn.CrossEntropyLoss(weight=weights)
+
+    prev_path = out_dir / "test_metrics.json"
+    prev = json.loads(prev_path.read_text(encoding="utf-8")) if (args.eval_only and prev_path.exists()) else {}
 
     best_f1 = -1.0
-    best_epoch = 0
+    best_epoch = int(prev.get("best_epoch", 0))
     bad = 0
-    history = []
-    best_path = out_dir / "best.pt"
+    history = list(prev.get("history", []))
+    train_flows = int(prev.get("train_flows", 0))
 
-    for epoch in range(1, args.epochs + 1):
+    if args.eval_only:
+        if not best_path.exists():
+            raise FileNotFoundError(f"--eval-only can {best_path} (checkpoint tot nhat da luu luc train)")
+        print(f"[mlp] eval-only: nap {best_path}")
+        epoch_range = range(0)
+    else:
+        # Compute exact class counts from train split
+        counts = np.zeros(num_classes, dtype=np.int64)
+        for rg in train_rgs:
+            _, y = _read_rg_tensors(pf, rg, "train", [], target_col)
+            if len(y) > 0:
+                counts += np.bincount(y.numpy(), minlength=num_classes)
+        weights = _cb_weights(counts)
+        train_flows = int(counts.sum())
+        print(f"[mlp] train_flows={train_flows}, train_rgs={len(train_rgs)}, val_rgs={len(val_rgs)}, test_rgs={len(test_rgs)}")
+        opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=WEIGHT_DECAY)
+        criterion = nn.CrossEntropyLoss(weight=weights)
+        epoch_range = range(1, args.epochs + 1)
+
+    for epoch in epoch_range:
         t0 = time.perf_counter()
         model.train()
         total_loss = 0.0
@@ -211,7 +263,16 @@ def main() -> int:
         gc.collect()
 
     model.load_state_dict(torch.load(best_path, map_location="cpu", weights_only=True))
-    test_m, _, _ = evaluate_split(model, pf, test_rgs, "test", feats, target_col, mapping)
+    test_m, y_true, y_pred, proba, ids = evaluate_split(
+        model, pf, test_rgs, "test", feats, target_col, mapping, collect=True
+    )
+    novel_path = args.novel_ids or (ds_dir / "novel_flow_ids.parquet")
+    novel_m = None
+    if novel_path.exists():
+        novel_m = novel_only_metrics(y_true, y_pred, proba, ids, load_novel_test_ids(novel_path), mapping)
+        print(f"[mlp] novel-only test: {novel_m['flows']} flow, f1_macro={novel_m.get('f1_macro', float('nan')):.4f}")
+    else:
+        print(f"[mlp] canh bao: khong co {novel_path}, bo qua metric flow moi")
     out = {
         "model": "EdgeOnlyMLP",
         "dataset": args.dataset,
@@ -220,10 +281,12 @@ def main() -> int:
         "hidden_dim": args.hidden_dim,
         "dropout": args.dropout,
         "best_epoch": best_epoch,
-        "train_flows": int(counts.sum()),
+        "train_flows": train_flows,
         "history": history,
         "full_test": test_m,
     }
+    if novel_m is not None:
+        out["novel_only"] = novel_m
     (out_dir / "test_metrics.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(
         f"[TEST] EdgeOnlyMLP seed={args.seed}: acc={test_m['accuracy']:.4f}, "
