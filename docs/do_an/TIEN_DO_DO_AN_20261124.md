@@ -91,3 +91,11 @@ Mục tiêu: Xóa bỏ định kiến "hộp đen" của AI. Khi mô hình cản
 1. Viết API backend (`src/api/infer.py`) nạp model bundle `best.pt` của CSE-CIC-IDS2018-v2.
 2. Tích hợp bộ tiền xử lý `scaler.joblib` để chuẩn hóa các luồng mạng trực tiếp thu thập từ Zeek IDS theo đúng phân phối lúc train.
 3. Hiển thị đồ thị mạng động và bảng cảnh báo chi tiết loại tấn công kèm điểm giải thích XAI trên giao diện Web.
+
+## Ghi chú hiệu chỉnh ngày 06/12/2026
+
+Nội dung bên trên giữ nguyên để lưu lịch sử. Hai chỗ cần đọc kèm hiệu chỉnh:
+- "F1-macro tăng từ 45,3% lên 74,4%" so sánh hai bộ có số lớp khác nhau (10 so với 15) và hai tập khác nhau (val so với test). Không phải cải thiện của cùng một bài toán. Số test UNSW multiclass là F1 0,4688 (không phải 0,4529 val).
+- "Khẳng định mô hình sẵn sàng vượt qua các bài kiểm thử thực tế ở Phase 05": quan sát lab ngày 05/12 cho thấy nhầm lớp khi lẫn traffic nền (xem [bản 05/12](TIEN_DO_DO_AN_20261205.md) mục 4). Tỷ lệ đúng 100% ở trên là trên ma trận nhầm lẫn tập test, không phải kết quả live.
+
+Số liệu đã được đối chiếu với artifact trên Drive và bổ sung so sánh baseline: [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md).

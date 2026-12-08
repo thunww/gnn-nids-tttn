@@ -102,3 +102,7 @@ S3 đã là flood UDP có giới hạn, lớp kỳ vọng `DDOS attack-LOIC-UDP`
 1. Chạy B0, S1, S2, S3 và S4, mỗi lần tắt traffic nền, lưu `conn.log`, manifest và `evaluate_run.py`. S3 là `scripts/lab/s3_udp_loic.sh`.
 2. Ghi rõ trong báo cáo: F1 tập test và kết quả live là hai phép đo khác nhau.
 3. Phase 06: báo cáo PDF và slide. Không cần thêm kiến trúc mạng.
+
+## Cập nhật 06/12/2026
+
+Bảng ở mục 2 ghi UNSW multiclass F1 0,4529 và Accuracy 97,47%: đó là số **val**. Số **test** là F1 0,4688, Accuracy 97,49%. Đối chiếu đầy đủ với artifact trên Drive, so sánh GNN với baseline và danh sách việc còn thiếu: [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md).

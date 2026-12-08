@@ -72,3 +72,21 @@ Ban đầu ETL tốn khoảng 1,3 GB mỗi triệu dòng (đo 4 triệu dòng: 5
 - [ ] Không có session id trong V2: chỉ đo chồng lấp qua `flow_id`, vector đặc trưng và cặp IP.
 - [ ] Feature parity Zeek ↔ NetFlow chưa làm (thuộc nhánh live, Phase 04–05).
 - [ ] `train_gnn.py` chưa đọc shard và `meta.json` mới (Phase 02).
+
+## Cập nhật 06/12/2026 — CSE-CIC đã chạy
+
+Dòng trạng thái ở đầu báo cáo ("CSE-CIC chưa chạy") là của 07/11/2026. Kết quả CSE-CIC (đọc `audit_etl.json` trên Drive):
+
+| Mục | Giá trị |
+|---|---:|
+| Dòng raw / trùng / thiếu | 18.893.708 / 558 / 0 |
+| Bỏ ở ranh giới (purge gap) | 4.000 |
+| Train / val / test | 13.225.205 / 2.833.972 / 2.829.973 |
+| Lớp vắng ở một tập nào | Không có (15/15 lớp) |
+| Giao `flow_id` | 0 |
+| Giá trị vượt float32 (bão hòa) | 250 + 5 |
+| Flow val/test trùng vector với train | 55,8% / 55,8% |
+| Flow "mới" val / test | 1.252.979 / 1.251.426 |
+| Đồ thị multiclass | 77 file, khoảng 15,9 GB |
+
+Các mục chưa tick bên trên đã được xử lý: CSE-CIC đã chạy, `train_gnn_v2.py` đã đọc shard và `meta.json`. Còn lại: baseline đầy đủ cho CSE-CIC (hiện 1 triệu flow) và feature parity Zeek. Chi tiết: [TIEN_DO_DO_AN_20261206.md](../../../docs/do_an/TIEN_DO_DO_AN_20261206.md).

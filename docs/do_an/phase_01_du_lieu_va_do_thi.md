@@ -65,3 +65,7 @@ Kiểm tra bắt buộc dùng fixture có overlap, nhãn nhiều lớp, lớp v�
 ## Nguồn đọc
 
 [P03 chuẩn đặc trưng](tai_lieu_tham_khao.md#p03), [P04 timestamp V3](tai_lieu_tham_khao.md#p04), [P12 đánh giá ML bảo mật](tai_lieu_tham_khao.md#p12), [T05 Zeek conn.log](tai_lieu_tham_khao.md#t05), [T11 NFStream](tai_lieu_tham_khao.md#t11).
+
+## Cập nhật 06/12/2026
+
+Dòng trạng thái ở đầu file ("CSE-CIC chờ chạy trên Colab") là của 07/11/2026. **CSE-CIC đã chạy đầy đủ ngày 24/11/2026**: 18.893.708 dòng raw, loại 558 dòng trùng, split 13.225.205 / 2.833.972 / 2.829.973 flow, đủ 15 lớp ở cả ba tập, 0 flow giao nhau, 77 file đồ thị multiclass (52 train, 12 val, 12 test, khoảng 15,9 GB). Số liệu đầy đủ và bảng support từng lớp: [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md) mục 3.

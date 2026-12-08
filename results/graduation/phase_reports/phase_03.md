@@ -56,3 +56,7 @@ Ví dụ sai: Infilteration bị gán Benign; Brute Force-Web bị gán DDOS-HOI
 ## 6. Module mã nguồn
 
 `src/explain/`: `locate.py`, `cases.py`, `structure.py`, `features.py`, `evaluate.py`, `io_meta.py`, `run_explain.py`, `tests/test_explain_smoke.py`.
+
+## Cập nhật 06/12/2026 — đối chiếu với `run_meta.json`
+
+`run_meta.json` ghi GNNExplainer chạy **40 epoch** (không phải 30 như mục 1 và mục 2), thời gian p50 khoảng 1,52 giây (cấu trúc) và 1,00 giây (IG), necessity trung bình 1,962 so với ngẫu nhiên 0,061. Giá trị trung bình che phân bố: `fidelity_table.csv` có case necessity bằng 0 (flow 16860433) và case sufficiency âm lớn (khoảng −22). Khi báo cáo nên trình bày phân bố, không chỉ trung bình. Chỉ giải thích CSE-CIC multiclass, 24 case.

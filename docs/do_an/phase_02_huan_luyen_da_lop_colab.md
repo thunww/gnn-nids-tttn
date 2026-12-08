@@ -71,3 +71,7 @@ Nghiệm thu kỹ thuật không yêu cầu F1-macro vượt 0,95. Nếu model s
 ## Nguồn đọc
 
 [P01 GraphSAGE](tai_lieu_tham_khao.md#p01), [P02 E-GraphSAGE](tai_lieu_tham_khao.md#p02), [P09 Class-Balanced Loss](tai_lieu_tham_khao.md#p09), [P10 Focal Loss](tai_lieu_tham_khao.md#p10), [P11 XGBoost](tai_lieu_tham_khao.md#p11), [T08–T10 metrics](tai_lieu_tham_khao.md#t08), [T12 PyTorch](tai_lieu_tham_khao.md#t12), [T13 Colab](tai_lieu_tham_khao.md#t13).
+
+## Cập nhật 06/12/2026
+
+Dòng trạng thái ở đầu file ("chưa train đầy đủ") là của 07/11/2026. **Đã train đủ** 4 run E-GraphSAGE (CSE-CIC và UNSW, mỗi bộ binary và multiclass) trên toàn bộ shard train, seed 42, GPU T4, và đã đánh giá test một lần. Kết quả, so sánh baseline và các hạn chế (một seed, baseline CSE-CIC chỉ 1 triệu flow, chưa ablation): [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md) mục 4 và 5.

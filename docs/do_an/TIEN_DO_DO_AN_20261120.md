@@ -110,3 +110,7 @@ MyDrive/GNN-NIDS_TTTN/
 2. Xây dựng adapter giải thích trên cạnh (Edge-level attribution) cho mô hình E-GraphSAGE.
 3. Sử dụng **Integrated Gradients (Captum)** để tính độ quan trọng của 39 đặc trưng mạng.
 4. Trích xuất đồ thị con (Subgraph) minh họa cho 1 ca tấn công điển hình (ví dụ: một luồng Exploits hoặc Reconnaissance được phát hiện) để đưa vào báo cáo và slide bảo vệ đồ án.
+
+## Ghi chú hiệu chỉnh ngày 06/12/2026
+
+Nội dung bên trên giữ nguyên để lưu lịch sử. Với UNSW multiclass, F1 0,4529 và Accuracy 97,47% là số **val**; số **test** là F1 0,4688 và Accuracy 97,49%. XGBoost UNSW multiclass F1 val là 0,6082 (không phải 0,6078). Đối chiếu đầy đủ với artifact trên Drive: [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md).
