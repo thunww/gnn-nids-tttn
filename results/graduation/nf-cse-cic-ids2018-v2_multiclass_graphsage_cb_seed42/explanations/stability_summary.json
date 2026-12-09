@@ -1,0 +1,73 @@
+{
+  "dataset": "nf-cse-cic-ids2018-v2",
+  "task": "multiclass",
+  "run": "graphsage_cb_seed42",
+  "n_seeds": 5,
+  "gnn_epochs": 40,
+  "top_k": 10,
+  "noise_std": 0.1,
+  "n_trials": 5,
+  "ig_steps": 32,
+  "metrics": {
+    "n_cases": 24,
+    "struct_jaccard_topk": {
+      "mean": 0.3881977653552731,
+      "median": 0.13421912624699003,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "struct_jaccard_topk_min": {
+      "mean": 0.3462254120148856,
+      "median": 0.05263157894736842,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "struct_spearman_mask": {
+      "mean": 0.9827644560345654,
+      "median": 0.9995652708879035,
+      "min": 0.9216515802272965,
+      "max": 1.0
+    },
+    "struct_top1_agreement": {
+      "mean": 0.15833333333333333,
+      "median": 0.0,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "feat_spearman_abs_attr": {
+      "mean": 0.9687348178137652,
+      "median": 0.9694331983805669,
+      "min": 0.9490283400809718,
+      "max": 0.9851821862348178
+    },
+    "feat_jaccard_topk": {
+      "mean": 0.8840909090909091,
+      "median": 0.890909090909091,
+      "min": 0.7575757575757576,
+      "max": 1.0
+    },
+    "feat_top1_agreement": {
+      "mean": 0.9416666666666668,
+      "median": 1.0,
+      "min": 0.6,
+      "max": 1.0
+    },
+    "feat_prediction_kept": {
+      "mean": 1.0,
+      "median": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "seconds": {
+      "mean": 51.83183392499874,
+      "median": 51.91968724998878,
+      "min": 9.688904500042554,
+      "max": 88.38680919999024
+    }
+  },
+  "notes": [
+    "Cau truc: GNNExplainer lap lai voi nhieu seed tren cung canh; Jaccard cua top-k va Spearman cua edge_mask.",
+    "Dac trung: IG tat dinh, nen do do nhay voi nhieu Gaussian tren 39 dac trung cua canh dich.",
+    "Day la do ben vung, khong phai do dung dan cua giai thich."
+  ]
+}

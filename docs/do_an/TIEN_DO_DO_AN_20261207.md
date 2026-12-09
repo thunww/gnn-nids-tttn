@@ -144,3 +144,34 @@ Chạy liên tục **`3.600,01 giây`** (61 mẫu mỗi 60 giây) với Zeek 9.0
 | Dashboard hiển thị cảnh báo, đồ thị luồng liên quan | ✅ Đã hoàn thành | `src/api/realtime_server.py` (cảnh báo đa lớp, tìm kiếm/phân trang, canvas đồ thị, XAI on-demand) |
 | Thực nghiệm $\ge$ 4 kịch bản tấn công trực tiếp trên hạ tầng ảo | ✅ Đã hoàn thành | 5 hồ sơ live có nhãn đối chứng `B0`, `S1–S4` (`data/lab/*_live_nfv2_01/`, `LIVE_SUMMARY.md`) |
 | Đánh giá Acc, Precision, Recall, F1, Ma trận nhầm lẫn & hiệu năng | ✅ Đã hoàn thành | Offline + Lab + Replay `1.005.000` flows (`soak_replay_nfv2.json`) + Live Soak 60 phút (`soak_live_60m.json`: `44.107` flows, `43` cửa sổ, `drop_count = 0`, qua log rotation `18:00:00`) |
+
+---
+
+## 7. Bổ sung số liệu từ đợt đồng bộ 09/12/2026 (`e297000`, `3b81f10`)
+
+Chi tiết đầy đủ đã được tổng hợp đối chiếu Drive tại [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md) (mục 13). Tóm tắt các số liệu mới nhất:
+
+### 7.1. Baseline `NF-UNSW-NB15-v2` trên tập `TEST` (`357.542` flows — train full `1.673.192` flows)
+| Bài toán | Mô hình | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC | F1 flow mới |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Binary | Random Forest | 99,54% | **98,35%** | 98,26% | 0,9830 | 0,9661 | 0,9991 | 0,9306 |
+| Binary | XGBoost | **99,56%** | 98,10% | 98,66% | **0,9838** | **0,9675** | **0,9997** | **0,9407** |
+| Binary | E-GraphSAGE | 99,41% | 96,59% | **99,23%** | 0,9787 | 0,9579 | 0,9988 | 0,9386 |
+| Multiclass (10) | Random Forest | **98,19%** | 69,25% | **73,59%** | **0,6822** | **0,8701** | 0,9835 | **0,5367** |
+| Multiclass (10) | XGBoost | 98,10% | **71,52%** | 61,18% | 0,6366 | 0,8634 | 0,9878 | 0,5346 |
+| Multiclass (10) | E-GraphSAGE | 97,49% | 50,20% | 49,50% | 0,4688 | 0,8252 | **0,9938** | 0,3392 |
+
+### 7.2. Chỉ số `F1 trên flow mới` của E-GraphSAGE trên `CSE-CIC` & Phân bố XAI
+* **CSE-CIC `novel_only` F1 (E-GraphSAGE):** Binary = **`0,9539`** (RF `0,9356`, XGB `0,9545`); Multiclass = **`0,6541`** (RF `0,8263`, XGB `0,7698`).
+* **Phân bố XAI (`fidelity_table.csv`, 24 cases, GNNExplainer 40 epochs theo `run_meta.json`):**
+  * `necessity_drop`: mean **`1,962`**, median **`1,022`**, min `0,000`, max `8,536`, std `2,466` (so với ngẫu nhiên: mean **`0,061`**; `22/24` case cao hơn đối chứng ngẫu nhiên).
+  * `sufficiency_gap_vs_base`: mean `−0,808`, median `0,751`, min `−22,456`, max `11,604`, std `11,518`.
+
+### 7.3. Kết quả Độ ổn định XAI (`stability_summary.json`) & `EdgeOnlyMLP` `novel_only` (đã chạy `09/12/2026`)
+* **Độ ổn định giải thích XAI (`src/explain/run_stability.py`, 24 cases, `n_seeds=5`, `n_trials=5`, `gnn_epochs=40`, `top_k=10`, `noise_std=0.1`, `ig_steps=32`, CPU):**
+  * **Integrated Gradients (IG):** rất ổn định trên cả 24 case — `feat_spearman_abs_attr` mean **`0,9687`** (min `0,9490`, max `0,9852`), `feat_jaccard_topk` mean **`0,8841`** (median `0,8909`), `feat_top1_agreement` mean **`0,9417`** (median `1,0000`), `feat_prediction_kept = 1,0000`.
+  * **GNNExplainer (Cấu trúc):** thứ hạng toàn cục rất ổn định (`struct_spearman_mask` mean **`0,9828`**, median `0,9996`, min `0,9217`), nhưng tập `top_k=10` phân hóa theo mật độ lân cận (`struct_jaccard_topk` mean **`0,3882`**, median **`0,1342`**, min `0,0`, max `1,0`; `struct_top1_agreement` mean **`0,1583`**): cao ở `FTP-BruteForce` (`1,00`), `SSH-Bruteforce` (`0,74–1,00`), `Bot` (`0,50–0,84`) và thấp (`0,00–0,18`) ở các flow DDoS/Benign/Web có nhiều cạnh ngữ cảnh đồng hạng.
+* **`EdgeOnlyMLP` `novel_only` (Phần A `04_phase03_mlp_novel_stability.ipynb` trên Colab, `train_flows=13.225.205`):**
+  * Do trên Drive chưa lưu checkpoint `best.pt` cũ nên script train lại (`seed=42`, `best_epoch=4`, `val_f1=0,7218`): `full_test` đạt `Accuracy = 0,9935`, `F1-macro = 0,7201`, `Precision-macro = 0,7917`, `Recall-macro = 0,6913`, `MCC = 0,9702`; **`novel_only`** (`1.251.426` flows) đạt **`F1-macro = 0,6124`**, `Accuracy = 0,9901`, `Precision-macro = 0,6408`, `Recall-macro = 0,6348`, `MCC = 0,9017`, `AUC-ROC = 0,9216`.
+  * **Lưu ý đối chiếu:** Run ablation gốc lưu tại `results/graduation/ablations/mlp_edge_ablation_seed42_test_metrics.json` đạt `full_test F1-macro = 0,6759` (`best_epoch=7`). Do run trên Colab không dùng cùng checkpoint cũ (lệch `full_test`), khi trích dẫn số `novel_only = 0,6124` cần ghi chú đây là từ lần train lại `full_test = 0,7201`. Dù so với run gốc (`0,6759`) hay run lại (`0,7201`), `E-GraphSAGE` vẫn vượt cả trên `full_test` (`0,7443`) lẫn `novel_only` (`0,6541` vs `0,6124`, `+0,0417`).
+* **Chốt cấu hình báo cáo E-GraphSAGE Multiclass:** thống nhất công bố theo **single-run (`seed=42`)** (không chạy thêm seed `43, 44` do chi phí huấn luyện trên `13,2M flows / 52 shards`).

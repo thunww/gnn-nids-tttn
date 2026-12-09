@@ -7,17 +7,20 @@ Tài liệu này liệt kê **các phần còn thiếu** ngoài phạm vi đã h
 
 ## 1. Phần Thực nghiệm & Số liệu trên Google Colab / Drive (nếu bổ sung)
 
-### 1.1. Số liệu tập `TEST` cho `NF-UNSW-NB15-v2` (Multiclass) — **ĐÃ ĐỒNG BỘ (08/12/2026)**
-- **Trạng thái mới nhất:** Đã tải xong trọn bộ kết quả `runs/nf-unsw-nb15-v2/multiclass/graphsage_cb_seed42/test_metrics.json` từ Google Drive về máy local.
-- **Số liệu TEST chính thức của E-GraphSAGE Multiclass trên `NF-UNSW-NB15-v2` (`357.500` flows):**
-  - `Accuracy`: **`97,49%`** · `Precision-macro`: **`50,20%`** · `Recall-macro`: **`49,50%`** · `F1-macro`: **`0,4688`** · `MCC`: **`0,8252`** · `AUC-ROC`: **`0,9938`** *(Novel-only `25.389` flows: Acc `86,92%`, F1-macro `0,3392`)*.
-- *(Tùy chọn bổ sung nhỏ nếu muốn: lấy thêm `test_metrics.json` bản Binary UNSW và `baseline_metrics_test.json` cho UNSW từ Drive về máy để đủ bảng so sánh phụ).*
+### 1.1. Số liệu tập `TEST` cho `NF-UNSW-NB15-v2` (GNN + Baseline) — **ĐÃ HOÀN THÀNH ĐẦY ĐỦ (09/12/2026)**
+- **Trạng thái mới nhất:** Đã hoàn tất đủ cả GNN (`runs/nf-unsw-nb15-v2/multiclass/graphsage_cb_seed42/test_metrics.json`) lẫn Baseline RF/XGBoost trên tập `TEST` (`357.542` flows, train full `1.673.192` flows, ghi nhận tại [TIEN_DO_DO_AN_20261206.md](TIEN_DO_DO_AN_20261206.md) mục 13.6).
+- **Tổng hợp `TEST` Multiclass UNSW:** `RF F1=0,6822` (`Novel 0,5367`), `XGBoost F1=0,6366` (`Novel 0,5346`), `E-GraphSAGE F1=0,4688` (`Novel 0,3392`, Acc `97,49%`, AUC-ROC `0,9938`).
+- **Tổng hợp `TEST` Binary UNSW:** `RF F1=0,9830`, `XGBoost F1=0,9838`, `E-GraphSAGE F1=0,9787`.
 
-### 1.2. Đa seed cho mô hình chính `E-GraphSAGE` (`seed = 43, 44`) — *Tùy chọn theo ngân sách Colab*
-- **Hiện trạng:** Hiện chỉ có 1 lần chạy đầy đủ `runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/`. Máy Monitor chỉ lưu 4 `test_shard`, không lưu 52 `train_shard` / 12 `val_shard` (~15 GB) nên không thể chạy thêm seed tại đây.
-- **Cách xử lý (chọn 1 trong 2 theo [phase_02_huan_luyen_da_lop_colab.md](phase_02_huan_luyen_da_lop_colab.md)):**
-  - **Phương án A (nếu còn GPU Colab):** Chạy thêm `--seed 43` và `--seed 44` cho `nf-cse-cic-ids2018-v2` multiclass rồi báo cáo `mean ± std`.
-  - **Phương án B (nếu không chạy thêm):** Công bố minh bạch trong báo cáo là **single-run (`seed=42`)** do ràng buộc tài nguyên 13,2M flows / 52 shards, không tự bịa độ lệch chuẩn.
+### 1.2. Đa seed cho mô hình chính `E-GraphSAGE` (`seed = 43, 44`) — **ĐÃ CHỐT PHƯƠNG ÁN B (`single-run`, 09/12/2026)**
+- **Hiện trạng:** Chỉ dùng 1 lần chạy đầy đủ `runs/nf-cse-cic-ids2018-v2/multiclass/graphsage_cb_seed42/` (`22` epoch, `52` train shards).
+- **Quyết định chốt:** Áp dụng **Phương án B** (không chạy thêm `seed=43, 44` do chi phí GPU Colab quá lớn); công bố minh bạch trong báo cáo là **single-run (`seed=42`)** do ràng buộc tài nguyên `13,2M flows / 52 shards`, không tự bịa độ lệch chuẩn.
+
+### 1.3. Hai phép đo bổ sung mới chuẩn bị mã (`e297000`, `09/12/2026`) — **ĐÃ HOÀN THÀNH ĐẦY ĐỦ**
+- **Độ ổn định giải thích XAI (`src/explain/run_stability.py`):** **ĐÃ CHẠY XONG** trên máy local (`24` cases, `n_seeds=5`, `n_trials=5`), xuất `stability.csv` và `stability_summary.json` (`feat_spearman_abs_attr` mean `0,9687`, `feat_jaccard_topk` mean `0,8841`; `struct_spearman_mask` mean `0,9828`, `struct_jaccard_topk` mean `0,3882`, xem `phase_03.md`).
+- **Đo `novel_only` F1 cho `EdgeOnlyMLP` (`notebooks/04_phase03_mlp_novel_stability.ipynb` Phần A):** **ĐÃ CHẠY XONG** trên Colab (do không có sẵn `best.pt` cũ trên Drive nên script train lại với `seed=42`, `best_epoch=4`, `val_f1=0,7218`):
+  - `full_test` (train lại): `Accuracy = 0,9935`, `F1-macro = 0,7201`, `Precision-macro = 0,7917`, `Recall-macro = 0,6913`, `MCC = 0,9702` *(lưu ý: khác mức `0,6759` ở `mlp_edge_ablation_seed42_test_metrics.json` trước đó nên giữ `0,6759` ở bảng ablation cũ và ghi chú rõ `novel_only` lấy từ lần train lại này)*.
+  - `novel_only` (`1.251.426` flows): **`F1-macro = 0,6124`**, `Accuracy = 0,9901`, `Precision-macro = 0,6408`, `Recall-macro = 0,6348`, `MCC = 0,9017`, `AUC-ROC = 0,9216` — thấp hơn `E-GraphSAGE` (`0,6541`, chênh `+0,0417`).
 
 ---
 

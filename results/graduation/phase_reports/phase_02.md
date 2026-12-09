@@ -25,21 +25,22 @@ Trạng thái: **HOÀN THÀNH 100% TRÊN CẢ 2 DATASET (`NF-UNSW-NB15-v2` VÀ `
 *(Tập Test: `2.829.973` flows duy nhất; `HIDDEN_DIM=128`, `seed=42`; ghi chú: RF & XGBoost huấn luyện trên mẫu ngẫu nhiên `1.000.000 / 13.225.205` flows train để đảm bảo RAM, còn `EdgeOnlyMLP` & `E-GraphSAGE` học trên 100% `13.225.205` flows).*
 
 ### A. Bài toán Nhị phân (Binary: Benign vs Attack)
-| Mô hình | Quy mô train | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Random Forest** | 1.000.000 | 99,37% | 98,82% | 98,16% | 0,9849 | 0,9698 | 0,9847 |
-| **XGBoost** | 1.000.000 | **99,57%** | **99,74%** | **98,24%** | **0,9897** | **0,9796** | **0,9920** |
-| **E-GraphSAGE** | **13.225.000** | **99,50%** | **99,69%** | 97,95% | **0,9880** | **0,9763** | 0,9895 |
+| Mô hình | Quy mô train | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC | F1 trên flow mới |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Random Forest** | 1.000.000 | 99,37% | 98,82% | 98,16% | 0,9849 | 0,9698 | 0,9847 | 0,9356 |
+| **XGBoost** | 1.000.000 | **99,57%** | **99,74%** | **98,24%** | **0,9897** | **0,9796** | **0,9920** | **0,9545** |
+| **E-GraphSAGE** | **13.225.000** | **99,50%** | **99,69%** | 97,95% | **0,9880** | **0,9763** | 0,9895 | 0,9539 |
 
 ### B. Bài toán Đa lớp (Multiclass: 15 lớp) & Ablation Đồ thị
-| Mô hình | Quy mô train | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Random Forest** | 1.000.000 | 98,93% | 76,08% | **77,29%** | 0,7555 | 0,9514 | 0,8947 |
-| **XGBoost** | 1.000.000 | **99,56%** | **89,92%** | 76,79% | **0,7914** | **0,9799** | **0,9847** |
-| **EdgeOnlyMLP** *(ablation không đồ thị)* | 13.225.205 | 99,34% | 79,18% | 64,73% | 0,6759 | 0,9699 | 0,9700 |
-| **E-GraphSAGE** *(mô hình triển khai)* | **13.225.000** | **99,42%** | **89,32%** | **71,71%** | **0,7443** | **0,9734** | **0,9790** |
+| Mô hình | Quy mô train | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC | F1 trên flow mới |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Random Forest** | 1.000.000 | 98,93% | 76,08% | **77,29%** | 0,7555 | 0,9514 | 0,8947 | **0,8263** |
+| **XGBoost** | 1.000.000 | **99,56%** | **89,92%** | 76,79% | **0,7914** | **0,9799** | **0,9847** | 0,7698 |
+| **EdgeOnlyMLP** *(ablation không đồ thị)* | 13.225.205 | 99,34% | 79,18% | 64,73% | 0,6759 | 0,9699 | 0,9700 | 0,6124* |
+| **E-GraphSAGE** *(mô hình triển khai)* | **13.225.000** | **99,42%** | **89,32%** | **71,71%** | **0,7443** | **0,9734** | **0,9790** | 0,6541 |
 
 * **Đóng góp của đồ thị (`E-GraphSAGE` vs `EdgeOnlyMLP`):** F1-macro tăng **`+0,0684`** (`0,6759 → 0,7443`), Precision-macro tăng **`+10,14%`** (`79,18% → 89,32%`), đặc biệt lớp `DDOS attack-LOIC-UDP` tăng từ `0,1939` lên `1,0000`.
+* **`*` Ghi chú `EdgeOnlyMLP` `novel_only` (`09/12/2026`, Phần A `04_phase03_mlp_novel_stability.ipynb`):** Do Drive chưa lưu checkpoint `best.pt` cũ nên Colab train lại với `seed=42` (`best_epoch=4`, `val_f1=0,7218`), thu được `full_test F1-macro = 0,7201` (`Accuracy = 99,35%`, `Precision = 79,17%`, `Recall = 69,13%`, `MCC = 0,9702`) và **`novel_only` (`1.251.426` flows) `F1-macro = 0,6124`** (`Accuracy = 99,01%`, `Precision = 64,08%`, `Recall = 63,48%`, `MCC = 0,9017`, `AUC-ROC = 0,9216`). Dù so với run gốc (`0,6759`) hay run lại (`0,7201`), `E-GraphSAGE` vẫn vượt cả trên `full_test` (`0,7443`) lẫn `novel_only` (`0,6541` vs `0,6124`, **`+0,0417`**). Nhóm thống nhất chốt công bố mô hình chính ở chế độ **single-run (`seed=42`)** theo ràng buộc tài nguyên `13,2M flows / 52 shards`.
 * **Graph-Context Ablation trên `test_shard_0000..0003.pt`** (`results/graduation/ablations/graph_context_ablation_shards0_3.json`):
   * `full_graph`: F1-macro **`0,7445`** (Acc `99,42%`)
   * `zero_node_features`: F1-macro **`0,7216`** (Acc `99,37%`)
@@ -48,18 +49,23 @@ Trạng thái: **HOÀN THÀNH 100% TRÊN CẢ 2 DATASET (`NF-UNSW-NB15-v2` VÀ `
 
 ---
 
-## 3. Kết quả Thực nghiệm trên `NF-UNSW-NB15-v2` (Bộ phụ)
+## 3. Kết quả Thực nghiệm trên tập TEST — `NF-UNSW-NB15-v2` (Bộ phụ)
 
-*(Tập Test: `357.500` flows duy nhất; `HIDDEN_DIM=32`, `seed=42`)*
+*(Train đầy đủ `1.673.192` flows; Test: `357.542` flows cho Baseline, `357.500` flows cho GNN; `HIDDEN_DIM=32`, `seed=42`; kết quả Baseline Test chạy ngày `09/12/2026` tại `TIEN_DO_DO_AN_20261206.md` mục 13.6)*
 
-| Mô hình | Bài toán | Tập đánh giá | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC / AUC-ROC |
-|---|---|:---:|---:|---:|---:|---:|---|
-| **Random Forest** | Multiclass (10 lớp) | Val (`358.541`) | 98,13% | 69,18% | 71,97% | 0,6716 | MCC 0,8559 / AUC 0,9872 |
-| **XGBoost** | Multiclass (10 lớp) | Val (`358.541`) | 98,05% | — | — | 0,6078 | — |
-| **E-GraphSAGE** | **Multiclass (10 lớp)** | **Test (`357.500`)** | **97,49%** | **50,20%** | **49,50%** | **0,4688** | MCC **0,8252** / AUC **0,9938** |
-| **E-GraphSAGE** | **Binary (0 / 1)** | **Test (`357.500`)** | **99,41%** | **96,59%** | **99,23%** | **0,9787** | MCC **0,9579** / AUC **0,9988** |
+| Mô hình | Bài toán | Accuracy | Precision-macro | Recall-macro | F1-macro | MCC | AUC-ROC | F1 trên flow mới |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Random Forest** | Binary (0 / 1) | 99,54% | **98,35%** | 98,26% | 0,9830 | 0,9661 | 0,9991 | 0,9306 |
+| **XGBoost** | Binary (0 / 1) | **99,56%** | 98,10% | 98,66% | **0,9838** | **0,9675** | **0,9997** | **0,9407** |
+| **E-GraphSAGE** | Binary (0 / 1) | 99,41% | 96,59% | **99,23%** | 0,9787 | 0,9579 | 0,9988 | 0,9386 |
+| **Random Forest** | Multiclass (10 lớp) | **98,19%** | 69,25% | **73,59%** | **0,6822** | **0,8701** | 0,9835 | **0,5367** |
+| **XGBoost** | Multiclass (10 lớp) | 98,10% | **71,52%** | 61,18% | 0,6366 | 0,8634 | 0,9878 | 0,5346 |
+| **E-GraphSAGE** | Multiclass (10 lớp) | 97,49% | 50,20% | 49,50% | 0,4688 | 0,8252 | **0,9938** | 0,3392 |
 
-*Ghi chú về UNSW Multiclass Test (`357.500` flows; `novel_only` `25.389` flows đạt Acc `86,92%`, F1-macro `0,3392`):* `Benign` (`F1=0,9966`), `Exploits` (`0,8006`), `Generic` (`0,7969`), `Fuzzers` (`0,7638`), `Reconnaissance` (`0,7094`) đạt khá tốt; các lớp hiếm/trùng payload (`Shellcode`, `DoS`, `Backdoor`, `Worms`, `Analysis`) kéo F1-macro xuống `0,4688`.
+*Ghi chú nhận xét tổng hợp trên cả 2 bộ dữ liệu:*
+* Ở bài toán **Binary**, E-GraphSAGE đạt `0,9880` (CSE-CIC) và `0,9787` (UNSW), xấp xỉ hai mô hình baseline.
+* Ở bài toán **Multiclass**, ngữ cảnh đồ thị giúp E-GraphSAGE vượt hẳn `EdgeOnlyMLP` (`+0,0684` F1-macro trên CSE-CIC), nhưng vẫn **thấp hơn RF và XGBoost** ở cả CSE-CIC lẫn UNSW (đặc biệt trên tập `novel_only` và các lớp hiếm/trùng payload như `DoS`, `Shellcode`, `SQL Injection`).
+* *(Số liệu trên tập `VAL` UNSW Multiclass để tham khảo lịch sử chọn mô hình: RF `0,6716`, XGBoost `0,6082` (Acc `98,04%`), E-GraphSAGE `0,4529`).*
 
 ---
 
